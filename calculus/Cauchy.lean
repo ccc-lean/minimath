@@ -130,6 +130,28 @@ theorem converges_add {s t : Nat → Rat} {L M : Rat}
     rw [heq] at hsum
     exact hsum
 
+/-! ### 數列極限：負號與減法 -/
+
+theorem converges_neg {s : Nat → Rat} {L : Rat} (hL : Converges s L) :
+    Converges (fun n => -s n) (-L) := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := hL ε hε
+  refine ⟨N, fun n hn => ⟨?_, ?_⟩⟩
+  · have h : -(L + ε) < -s n := Rat.neg_lt_neg (hN n hn).2
+    rwa [Rat.neg_add, ← Rat.sub_eq_add_neg] at h
+  · have h : -s n < -(L - ε) := Rat.neg_lt_neg (hN n hn).1
+    rwa [Rat.neg_sub, Rat.sub_eq_add_neg, Rat.add_comm] at h
+
+theorem converges_sub {s t : Nat → Rat} {L M : Rat}
+    (hL : Converges s L) (hM : Converges t M) :
+    Converges (fun n => s n - t n) (L - M) := by
+  have h := converges_add hL (converges_neg hM)
+  rw [Rat.sub_eq_add_neg]
+  have e : (fun n => s n - t n) = (fun n => s n + -t n) := by
+    funext n; rw [Rat.sub_eq_add_neg]
+  rw [e]
+  exact h
+
 /-! ### 柯西序列：收斂數列必為柯西序列 -/
 
 def IsCauchy (s : Nat → Rat) : Prop :=
@@ -278,6 +300,32 @@ theorem deriv_id (x : Rat) : HasDerivAt (fun y => y) x 1 := by
   rw [hconst]
   exact converges_const 1
 
+/-- 導數的加法法則 -/
+theorem deriv_add {f g : Rat → Rat} {x df dg : Rat}
+    (hf : HasDerivAt f x df) (hg : HasDerivAt g x dg) :
+    HasDerivAt (fun y => f y + g y) x (df + dg) := by
+  intro h hne hconv
+  have e : (fun n => ((f (x + h n) + g (x + h n)) - (f x + g x)) / h n) =
+      (fun n => (f (x + h n) - f x) / h n + (g (x + h n) - g x) / h n) := by
+    funext n
+    rw [← add_sub_add, Rat.div_def, Rat.div_def, Rat.div_def, Rat.add_mul]
+  show Converges (fun n => ((f (x + h n) + g (x + h n)) - (f x + g x)) / h n) (df + dg)
+  rw [e]
+  exact converges_add (hf h hne hconv) (hg h hne hconv)
+
+/-- 導數的負號法則 -/
+theorem deriv_neg {f : Rat → Rat} {x df : Rat} (hf : HasDerivAt f x df) :
+    HasDerivAt (fun y => -f y) x (-df) := by
+  intro h hne hconv
+  have e : (fun n => (-f (x + h n) - -f x) / h n) =
+      (fun n => -((f (x + h n) - f x) / h n)) := by
+    funext n
+    rw [Rat.div_def, Rat.div_def, ← Rat.neg_mul, Rat.neg_sub, Rat.sub_eq_add_neg,
+      Rat.sub_eq_add_neg, Rat.neg_neg, Rat.add_comm]
+  show Converges (fun n => (-f (x + h n) - -f x) / h n) (-df)
+  rw [e]
+  exact converges_neg (hf h hne hconv)
+
 /-! ### 測試 -/
 
 example : Converges (fun _ => (3 : Rat)) 3 := converges_const 3
@@ -297,5 +345,9 @@ example : EpsDeltaLimit (fun _ => (7 : Rat)) 1 7 :=
 
 example : HasDerivAt (fun y => y) 2 1 := deriv_id 2
 example : HasDerivAt (fun _ => (4 : Rat)) 2 0 := deriv_const 4 2
+example : HasDerivAt (fun y => y + 4) 2 (1 + 0) := deriv_add (deriv_id 2) (deriv_const 4 2)
+example : HasDerivAt (fun y => -y) 2 (-1) := deriv_neg (deriv_id 2)
+example : Converges (fun _ => (5 : Rat) - 2) (5 - 2) :=
+  converges_sub (converges_const 5) (converges_const 2)
 
 end CauchyCalculus

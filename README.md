@@ -20,7 +20,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus)
 ### 微積分 (calculus/)
 | 體系 | 檔案 | 說明 |
 |------|------|------|
-| 1. ε–δ 極限（Weierstrass） | `calculus/EpsilonDelta.lean` | 以 ε–δ 語言定義極限、連續，並證極限四則運算 |
+| 1. ε–δ 極限（Weierstrass） | `calculus/EpsilonDelta.lean` | 以 ε–δ 語言定義極限、連續，證極限四則運算（加、減、乘、除）與唯一性、連續 ⇔ 極限，並與 Heine 定義對接 |
 | 2. 序列式極限（Heine／柯西） | `calculus/Cauchy.lean` | 以收斂數列定義極限，證收斂數列必為柯西序列，並證 Heine 序列式極限與 ε–δ 極限等價；以數列定義導數 |
 
 ### 幾何 (geometry/)

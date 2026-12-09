@@ -185,6 +185,187 @@ theorem continuous_sub {f g : Rat → Rat} {a : Rat} (hf : Continuous f a) (hg :
     Continuous (fun x => f x - g x) a :=
   continuous_iff_limit.mpr (limit_sub (continuous_iff_limit.mp hf) (continuous_iff_limit.mp hg))
 
+/-! ### 絕對值（乘法極限需要） -/
+
+def rabs (x : Rat) : Rat := if 0 ≤ x then x else -x
+
+theorem rabs_nonneg (x : Rat) : 0 ≤ rabs x := by
+  unfold rabs; split <;> grind
+
+theorem rabs_lt {x r : Rat} : rabs x < r ↔ -r < x ∧ x < r := by
+  unfold rabs; split <;> grind
+
+theorem rabs_le_of_lt {x r : Rat} (h : rabs x < r) : rabs x ≤ r := Rat.le_of_lt h
+
+theorem rabs_add (x y : Rat) : rabs (x + y) ≤ rabs x + rabs y := by
+  unfold rabs; split <;> split <;> split <;> grind
+
+theorem rabs_mul (x y : Rat) : rabs (x * y) = rabs x * rabs y := by
+  have e1 := Rat.mul_neg x y
+  have e2 := Rat.neg_mul x y
+  have e3 : -x * -y = x * y := by rw [Rat.neg_mul, Rat.mul_neg, Rat.neg_neg]
+  by_cases hx : 0 ≤ x <;> by_cases hy : 0 ≤ y
+  · have := Rat.mul_nonneg hx hy
+    unfold rabs; simp only [hx, hy, this, if_true]
+  · have := Rat.mul_nonneg hx (show 0 ≤ -y by grind)
+    unfold rabs; simp only [hx, hy, if_true, if_false]; split <;> grind
+  · have := Rat.mul_nonneg (show 0 ≤ -x by grind) hy
+    unfold rabs; simp only [hx, hy, if_true, if_false]; split <;> grind
+  · have := Rat.mul_nonneg (show 0 ≤ -x by grind) (show 0 ≤ -y by grind)
+    unfold rabs; simp only [hx, hy, if_false]; split <;> grind
+
+theorem near_iff_rabs {a r x : Rat} : Near a r x ↔ rabs (x - a) < r := by
+  rw [rabs_lt]; unfold Near; grind
+
+theorem mul_le_mul' {a b c d : Rat} (hab : a ≤ b) (hcd : c ≤ d) (ha : 0 ≤ a) (hd : 0 ≤ d) :
+    a * c ≤ b * d :=
+  Rat.le_trans (Rat.mul_le_mul_of_nonneg_left hcd ha) (Rat.mul_le_mul_of_nonneg_right hab hd)
+
+/-! ### 乘法的極限 -/
+
+theorem limit_mul {f g : Rat → Rat} {a L M : Rat} (hf : Limit f a L) (hg : Limit g a M) :
+    Limit (fun x => f x * g x) a (L * M) := by
+  intro ε hε
+  -- K = |L| + |M| + 1，η = min(1, (ε/2)/K)
+  let K := rabs L + rabs M + 1
+  have hK : 0 < K := by have := rabs_nonneg L; have := rabs_nonneg M; grind
+  have hε2 : 0 < ε / 2 := div_two_pos hε
+  have hεK : 0 < ε / 2 / K := by
+    rw [Rat.div_def]; exact Rat.mul_pos hε2 (Rat.inv_pos.mpr hK)
+  let η := rmin 1 (ε / 2 / K)
+  have hη : 0 < η := rmin_pos (by decide) hεK
+  have hη1 : η ≤ 1 := rmin_le_left _ _
+  have hηK : η * K ≤ ε / 2 := by
+    have h := Rat.mul_le_mul_of_nonneg_right (rmin_le_right 1 (ε / 2 / K)) (Rat.le_of_lt hK)
+    rwa [Rat.div_mul_cancel (Rat.ne_of_gt hK)] at h
+  have hηη : η * η ≤ η := by
+    have h := Rat.mul_le_mul_of_nonneg_left hη1 (Rat.le_of_lt hη)
+    rwa [Rat.mul_one] at h
+  obtain ⟨δ1, hδ1, h1⟩ := hf η hη
+  obtain ⟨δ2, hδ2, h2⟩ := hg η hη
+  refine ⟨rmin δ1 δ2, rmin_pos hδ1 hδ2, fun x hxa hx => ?_⟩
+  have ha := near_iff_rabs.mp (h1 x hxa (near_mono_le (rmin_le_left _ _) hx))
+  have hb := near_iff_rabs.mp (h2 x hxa (near_mono_le (rmin_le_right _ _) hx))
+  apply near_iff_rabs.mpr
+  -- f g - L M = (f-L)(g-M) + L(g-M) + M(f-L)
+  have e : f x * g x - L * M =
+      (f x - L) * (g x - M) + L * (g x - M) + M * (f x - L) := by grind
+  have t1 := rabs_add ((f x - L) * (g x - M) + L * (g x - M)) (M * (f x - L))
+  have t2 := rabs_add ((f x - L) * (g x - M)) (L * (g x - M))
+  simp only [rabs_mul] at t1 t2
+  have p1 : rabs (f x - L) * rabs (g x - M) ≤ η * η :=
+    mul_le_mul' (rabs_le_of_lt ha) (rabs_le_of_lt hb) (rabs_nonneg _) (Rat.le_of_lt hη)
+  have p2 : rabs L * rabs (g x - M) ≤ rabs L * η :=
+    Rat.mul_le_mul_of_nonneg_left (rabs_le_of_lt hb) (rabs_nonneg L)
+  have p3 : rabs M * rabs (f x - L) ≤ rabs M * η :=
+    Rat.mul_le_mul_of_nonneg_left (rabs_le_of_lt ha) (rabs_nonneg M)
+  have eK : η * K = η * rabs L + η * rabs M + η := by grind
+  rw [e]
+  grind
+
+theorem limit_const_mul (c : Rat) {f : Rat → Rat} {a L : Rat} (hf : Limit f a L) :
+    Limit (fun x => c * f x) a (c * L) :=
+  limit_mul (limit_const c a) hf
+
+theorem continuous_mul {f g : Rat → Rat} {a : Rat} (hf : Continuous f a) (hg : Continuous g a) :
+    Continuous (fun x => f x * g x) a :=
+  continuous_iff_limit.mpr (limit_mul (continuous_iff_limit.mp hf) (continuous_iff_limit.mp hg))
+
+/-! ### 倒數與除法的極限 -/
+
+theorem rabs_sub_comm (x y : Rat) : rabs (x - y) = rabs (y - x) := by
+  unfold rabs; split <;> split <;> grind
+
+theorem rabs_pos {x : Rat} (h : x ≠ 0) : 0 < rabs x := by
+  unfold rabs; split <;> grind
+
+theorem rabs_inv (x : Rat) : rabs x⁻¹ = (rabs x)⁻¹ := by
+  by_cases h0 : x = 0
+  · subst h0; simp [rabs]
+  by_cases hx : 0 < x
+  · have := Rat.inv_pos.mpr hx
+    unfold rabs
+    rw [if_pos (Rat.le_of_lt this), if_pos (Rat.le_of_lt hx)]
+  · have hneg : 0 < -x := by grind
+    have := Rat.inv_pos.mpr hneg
+    have e : (-x)⁻¹ = -x⁻¹ := by grind
+    unfold rabs
+    rw [if_neg (by grind), if_neg (by grind)]
+    grind
+
+theorem limit_inv {g : Rat → Rat} {a M : Rat} (hg : Limit g a M) (hM : M ≠ 0) :
+    Limit (fun x => (g x)⁻¹) a M⁻¹ := by
+  intro ε hε
+  let m := rabs M
+  have hm : 0 < m := rabs_pos hM
+  have hm2 : 0 < m / 2 := div_two_pos hm
+  have hεm : 0 < ε * m * m / 2 := div_two_pos (Rat.mul_pos (Rat.mul_pos hε hm) hm)
+  let η := rmin (m / 2) (ε * m * m / 2)
+  have hη : 0 < η := rmin_pos hm2 hεm
+  have hη1 : η ≤ m / 2 := rmin_le_left _ _
+  have hη2 : η ≤ ε * m * m / 2 := rmin_le_right _ _
+  obtain ⟨δ, hδ, h⟩ := hg η hη
+  refine ⟨δ, hδ, fun x hxa hx => ?_⟩
+  have hb : rabs (g x - M) < η := near_iff_rabs.mp (h x hxa hx)
+  -- |g x| > m/2，故 g x ≠ 0
+  have tri := rabs_add (M - g x) (g x)
+  have e1 : M - g x + g x = M := by grind
+  rw [e1] at tri
+  have hs : rabs (M - g x) = rabs (g x - M) := rabs_sub_comm _ _
+  have hgx : m / 2 < rabs (g x) := by grind
+  have hgpos : 0 < rabs (g x) := rat_lt_trans hm2 hgx
+  have hg0 : g x ≠ 0 := by
+    intro h0
+    rw [h0] at hgpos
+    simp [rabs] at hgpos
+  apply near_iff_rabs.mpr
+  have iden : (g x)⁻¹ - M⁻¹ = (M - g x) * ((g x)⁻¹ * M⁻¹) := by grind
+  show rabs ((g x)⁻¹ - M⁻¹) < ε
+  rw [iden, rabs_mul, rabs_mul, rabs_inv, rabs_inv, hs]
+  have hP : 0 < (rabs (g x))⁻¹ * m⁻¹ :=
+    Rat.mul_pos (Rat.inv_pos.mpr hgpos) (Rat.inv_pos.mpr hm)
+  have s1 : rabs (g x - M) * ((rabs (g x))⁻¹ * m⁻¹) < η * ((rabs (g x))⁻¹ * m⁻¹) :=
+    Rat.mul_lt_mul_of_pos_right hb hP
+  -- 反函數遞減：|g x|⁻¹ < (m/2)⁻¹
+  have anti : (rabs (g x))⁻¹ < (m / 2)⁻¹ := by
+    have hgne : rabs (g x) ≠ 0 := Rat.ne_of_gt hgpos
+    have hm2ne : m / 2 ≠ 0 := Rat.ne_of_gt hm2
+    have iden2 : (m / 2)⁻¹ - (rabs (g x))⁻¹ =
+        (rabs (g x) - m / 2) * ((m / 2)⁻¹ * (rabs (g x))⁻¹) := by grind
+    have := Rat.mul_pos (show 0 < rabs (g x) - m / 2 by grind)
+      (Rat.mul_pos (Rat.inv_pos.mpr hm2) (Rat.inv_pos.mpr hgpos))
+    grind
+  have s2 : (rabs (g x))⁻¹ * m⁻¹ < (m / 2)⁻¹ * m⁻¹ :=
+    Rat.mul_lt_mul_of_pos_right anti (Rat.inv_pos.mpr hm)
+  have s3 : η * ((rabs (g x))⁻¹ * m⁻¹) ≤ η * ((m / 2)⁻¹ * m⁻¹) :=
+    Rat.mul_le_mul_of_nonneg_left (Rat.le_of_lt s2) (Rat.le_of_lt hη)
+  have hQ : 0 ≤ (m / 2)⁻¹ * m⁻¹ :=
+    Rat.le_of_lt (Rat.mul_pos (Rat.inv_pos.mpr hm2) (Rat.inv_pos.mpr hm))
+  have s4 : η * ((m / 2)⁻¹ * m⁻¹) ≤ (ε * m * m / 2) * ((m / 2)⁻¹ * m⁻¹) :=
+    Rat.mul_le_mul_of_nonneg_right hη2 hQ
+  have hmne : m ≠ 0 := Rat.ne_of_gt hm
+  have s5 : (ε * m * m / 2) * ((m / 2)⁻¹ * m⁻¹) = ε := by grind
+  grind
+
+theorem limit_div {f g : Rat → Rat} {a L M : Rat} (hf : Limit f a L) (hg : Limit g a M)
+    (hM : M ≠ 0) : Limit (fun x => f x / g x) a (L / M) := by
+  have h := limit_mul hf (limit_inv hg hM)
+  have e : (fun x => f x / g x) = (fun x => f x * (g x)⁻¹) := by
+    funext x; rw [Rat.div_def]
+  rw [e, Rat.div_def]
+  exact h
+
+/-! ### 與序列式（Heine）極限的對應 -/
+
+/-- 本檔的 `Limit` 與 Cauchy.lean 的 `EpsDeltaLimit` 是同一個定義 -/
+theorem limit_iff_epsDeltaLimit {f : Rat → Rat} {a L : Rat} :
+    Limit f a L ↔ EpsDeltaLimit f a L := Iff.rfl
+
+/-- Weierstrass ε–δ 極限 ⟺ Heine 序列式極限 -/
+theorem limit_iff_seqLimit {f : Rat → Rat} {a L : Rat} :
+    Limit f a L ↔ SeqLimit f a L :=
+  seqLimit_iff_epsDelta.symm
+
 /-! ### 測試 -/
 
 example : Limit (fun x => x + 3) 2 (2 + 3) := limit_add (limit_id 2) (limit_const 3 2)
@@ -193,5 +374,15 @@ example (L : Rat) (h : Limit (fun _ => (4 : Rat)) 0 L) : L = 4 :=
   limit_unique h (limit_const 4 0)
 example : Continuous (fun x => x + 1) 5 := continuous_add (continuous_id 5) (continuous_const 1 5)
 example : Continuous (fun x => -x) 0 := continuous_neg (continuous_id 0)
+
+example : Limit (fun x => x * x) 3 (3 * 3) := limit_mul (limit_id 3) (limit_id 3)
+example : Continuous (fun x => x * x + 2 * x + 1) 0 :=
+  continuous_add (continuous_add (continuous_mul (continuous_id 0) (continuous_id 0))
+    (continuous_mul (continuous_const 2 0) (continuous_id 0))) (continuous_const 1 0)
+example : SeqLimit (fun x => x * x) 3 (3 * 3) :=
+  limit_iff_seqLimit.mp (limit_mul (limit_id 3) (limit_id 3))
+
+example : Limit (fun x => 1 / x) 2 (1 / 2) :=
+  limit_div (limit_const 1 2) (limit_id 2) (by decide)
 
 end EpsilonDelta
