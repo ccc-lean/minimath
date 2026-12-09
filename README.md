@@ -9,7 +9,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus)
 | 體系 | 檔案 | 說明 |
 |------|------|------|
 | 1. Hilbert 式公理系統 | `logic/Hilbert.lean` | 命題變元 + K、S 公理與各連詞公理，唯一推理規則為 MP；證可靠性、演繹定理、一致性 |
-| 2. Gentzen 自然演繹 | `logic/NaturalDeduction.lean` | 以引入／消去規則（∧I/E、∨I/E、→I/E、⊥E）定義證明，並證與語意的一致性 |
+| 2. Gentzen 自然演繹 | `logic/NaturalDeduction.lean` | 以引入／消去規則（∧I/E、∨I/E、→I/E、⊥E）與歸謬法 RAA 定義推導；證可靠性、弱化、排中律等推導、一致性 |
 
 ### 代數 (algebra/)
 | 體系 | 檔案 | 說明 |
@@ -29,12 +29,29 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus)
 | 1. Hilbert 公理系統 | `geometry/Hilbert.lean` | 點、直線為原始概念，含關聯、次序（含 Pasch）、線段與角的全等（含 SAS）、平行（Playfair）公理；證平行傳遞、等腰三角形底角相等等 |
 | 2. Tarski 公理系統 | `geometry/Tarski.lean` | 僅「點」為原始概念，以三元介於與四元全等關係公理化（Szmielew–Tarski 版本）；證線段加法、構造唯一性、介於關係的各種傳遞性（Satz 2.11–3.7） |
 
+## 體系之間的對照與補充
+
+| 檔案 | 內容 |
+|------|------|
+| `logic/Bridge.lean` | Hilbert 可證 ⇒ 自然演繹可推導；Hilbert 系統 ⇔ 直覺主義自然演繹（無 RAA） |
+| `logic/Completeness.lean` | 古典自然演繹的完備性：`Derives Γ φ ↔ Entails Γ φ` |
+| `algebra/DivisionGroup.lean` | 除法群 ⇄ 傳統群（`toGroup`／`ofGroup`，互為反向） |
+| `calculus/EpsilonDelta.lean` | `limit_iff_seqLimit`：Weierstrass ε–δ ⇔ Heine 序列式極限（證明在 `Cauchy.lean`） |
+
+## 已知限制
+
+- Higman–Neumann 單一公理只證了「群 ⇒ 公理成立」，反方向（單一公理推出群）未形式化。
+- 幾何兩套體系省略連續性公理（Tarski 的 Dedekind 公理模式、Hilbert 的阿基米德／完備公理）；Hilbert 體系未含角的構造公理 III.4。
+- 微積分建立在有理數 `Rat` 上（Lean 核心沒有實數），因此不談完備性。
+
+版本歷程見 [doc/roadmap.md](doc/roadmap.md)。
+
 ## 測試
 
-需要 Lean 4（`lean-toolchain` 指定 v4.36.0），不依賴 Mathlib。每個檔案末尾有 `測試` 區段的 `example`。
+需要 Lean 4（`lean-toolchain` 指定 v4.36.0），不依賴 Mathlib，以 Lake 建置（`lake build`）。每個檔案末尾有 `測試` 區段的 `example`。
 
 ```bash
 ./test.sh
 ```
 
-會逐一編譯所有 `.lean` 檔，並檢查沒有 `sorry` / `admit` / 自訂 `axiom`。
+會以 `lake build` 逐一編譯所有模組，並檢查沒有 `sorry` / `admit` / 自訂 `axiom`。
