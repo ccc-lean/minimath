@@ -3,4 +3,4 @@ defaultTargets = ["Minimath"]
 
 [[lean_lib]]
 name = "Minimath"
-globs = ["logic.+", "algebra.+", "calculus.+", "geometry.+"]
+globs = ["logic.+", "algebra.+", "calculus.+", "geometry.+", "measure.+"]

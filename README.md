@@ -1,5 +1,5 @@
 # minimath
-A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus)
+A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus, Measure)
 
 每個領域各採用「兩套不同的公理化體系」，對照同一主題的不同基礎進路。
 
@@ -28,6 +28,12 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus)
 |------|------|------|
 | 1. Hilbert 公理系統 | `geometry/Hilbert.lean` | 點、直線為原始概念，含關聯、次序（含 Pasch）、線段與角的全等（含 SAS）、平行（Playfair）公理；證平行傳遞、等腰三角形底角相等等 |
 | 2. Tarski 公理系統 | `geometry/Tarski.lean` | 僅「點」為原始概念，以三元介於與四元全等關係公理化（Szmielew–Tarski 版本）；證線段加法、構造唯一性、介於關係的各種傳遞性（Satz 2.11–3.7） |
+
+### 測度論 (measure/)
+| 體系 | 檔案 | 說明 |
+|------|------|------|
+| 1. σ-代數與可數可加測度 | `measure/SigmaAlgebra.lean`（規劃中） | 集合優先：σ-代數公理與有限、可數可加的測度 |
+| 2. Daniell 積分 | `measure/Daniell.lean`（規劃中） | 積分優先：向量格上的正線性泛函加單調連續性，由積分導出測度 |
 
 ## 體系之間的對照與補充
 

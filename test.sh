@@ -2,7 +2,7 @@
 # 編譯每一套體系（lake），並確認沒有 sorry / admit / 自訂 axiom
 cd "$(dirname "$0")"
 fail=0
-for f in logic/*.lean algebra/*.lean calculus/*.lean geometry/*.lean; do
+for f in logic/*.lean algebra/*.lean calculus/*.lean geometry/*.lean measure/*.lean; do
   mod="${f%.lean}"; mod="${mod//\//.}"
   if out=$(lake build "$mod" 2>&1); then
     if grep -nE '\bsorry\b|\badmit\b|^axiom ' "$f"; then
