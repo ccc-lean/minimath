@@ -33,7 +33,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus, Measure)
 | 體系 | 檔案 | 說明 |
 |------|------|------|
 | 1. σ-代數與可數可加測度 | `measure/SigmaAlgebra.lean` | 集合優先：σ-代數公理與可數可加的有限測度；證有限可加、單調、補集、容斥、次可加；Dirac 測度模型 |
-| 2. Daniell 積分 | `measure/Daniell.lean`（規劃中） | 積分優先：向量格上的正線性泛函加單調連續性，由積分導出測度 |
+| 2. Daniell 積分 | `measure/Daniell.lean` | 積分優先：向量格上的正線性泛函加 Daniell 連續性；證線性、單調、格運算恆等式、絕對值估計、單調收斂定理 |
 
 ## 體系之間的對照與補充
 

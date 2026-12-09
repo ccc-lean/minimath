@@ -16,9 +16,9 @@
 | v1.0 | 全部文件與 README 同步（對照檔案、已知限制）、`test.sh` 全綠 | 完成 |
 | v1.1 | 規劃第五個領域「測度論」(`measure/`)，兩套體系見下節 | 完成 |
 | v1.2 | `measure/SigmaAlgebra.lean`：**集合優先**（Kolmogorov／Lebesgue）。集合 `α → Prop`、σ-代數公理（含 ∅、補集、可數聯集）；有限測度 `μ : Set α → Rat`，公理為 μ ∅ = 0、非負、可數可加（不相交序列的部分和收斂到聯集測度，用 `calculus/Cauchy` 的 `Converges`）。證：有限可加、單調、補集公式、容斥 μ(A∪B)+μ(A∩B)=μA+μB、有限次可加；模型：Dirac 測度 | 完成 |
-| v1.3 | `measure/Daniell.lean`：**積分優先**（Daniell）。函數空間 `L ⊆ (α → Rat)` 為向量格（加、數乘、max、min 封閉），正線性泛函 `I`，Daniell 連續性（fₙ ↓ 0 逐點 ⇒ I fₙ → 0）。證：單調、I(max f g)+I(min f g)=I f+I g、I 的三角不等式型估計；模型：點估值積分 | |
+| v1.3 | `measure/Daniell.lean`：**積分優先**（Daniell）。函數空間 `L ⊆ (α → Rat)` 為向量格（加、數乘、max、min 封閉），正線性泛函 `I`，Daniell 連續性（fₙ ↓ 0 逐點 ⇒ I fₙ → 0）。證：線性、單調、I(max f g)+I(min f g)=I f+I g、−I|f| ≤ I f ≤ I|f|、**單調收斂定理**（L 內）；模型：點估值、兩點和 | 完成 |
 | v1.4 | `measure/Bridge.lean`：兩套體系的對應。由 Daniell 積分定義集合函數 μ A := I(1_A)（對指示函數屬於 L 的集合），證它是可數可加測度；反之由測度定義簡單函數的積分（有限和），證線性與單調 | |
-| v1.5 | 測度論補完：σ-代數測度的下方連續性（遞增序列）、上方連續性、可數次可加；Daniell 積分的單調收斂（在 L 內） | |
+| v1.5 | 測度論補完：σ-代數測度的下方連續性（遞增序列）、上方連續性 | |
 
 ## 測度論的兩套體系（v1.1 規劃）
 
