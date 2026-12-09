@@ -26,8 +26,8 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus)
 ### 幾何 (geometry/)
 | 體系 | 檔案 | 說明 |
 |------|------|------|
-| 1. Hilbert 公理系統 | `geometry/Hilbert.lean` | 點、直線為原始概念，含關聯、次序、全等、平行（Playfair）公理 |
-| 2. Tarski 公理系統 | `geometry/Tarski.lean` | 僅「點」為原始概念，以三元介於與四元全等關係公理化（Szmielew–Tarski 版本） |
+| 1. Hilbert 公理系統 | `geometry/Hilbert.lean` | 點、直線為原始概念，含關聯、次序（含 Pasch）、線段與角的全等（含 SAS）、平行（Playfair）公理；證平行傳遞、等腰三角形底角相等等 |
+| 2. Tarski 公理系統 | `geometry/Tarski.lean` | 僅「點」為原始概念，以三元介於與四元全等關係公理化（Szmielew–Tarski 版本）；證線段加法、構造唯一性、介於關係的各種傳遞性（Satz 2.11–3.7） |
 
 ## 測試
 

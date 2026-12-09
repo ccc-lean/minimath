@@ -22,6 +22,11 @@ structure Plane where
   bt_not_right : ∀ A B C, Btw A B C → ¬ Btw B C A
   bt_exists : ∀ A C, A ≠ C → ∃ B, Btw A B C
   bt_collinear : ∀ A B C, Btw A B C → ∃ l : L, Inc A l ∧ Inc B l ∧ Inc C l
+  /- II.4：Pasch 公理：直線穿過三角形一邊（且不經過頂點），必再穿過另一邊 -/
+  pasch : ∀ (A B C : P) (l : L),
+    (∀ m : L, ¬ (Inc A m ∧ Inc B m ∧ Inc C m)) →
+    ¬ Inc A l → ¬ Inc B l → ¬ Inc C l →
+    (∃ D, Inc D l ∧ Btw A D B) → ∃ E, Inc E l ∧ (Btw A E C ∨ Btw B E C)
 
   /- 公理 III：全等公理 (Congruence) -/
   Cong : P → P → P → P → Prop
@@ -30,6 +35,26 @@ structure Plane where
   cong_trans : ∀ A B C D E F, Cong A B C D → Cong C D E F → Cong A B E F
   cong_swap_left : ∀ A B C D, Cong A B C D → Cong B A C D
   cong_swap_right : ∀ A B C D, Cong A B C D → Cong A B D C
+  /- III.1：在射線 A'C' 上可截取與 AB 全等的線段 A'B' -/
+  seg_construct : ∀ A B A' C', A ≠ B → A' ≠ C' →
+    ∃ B', B' ≠ A' ∧ (B' = C' ∨ Btw A' B' C' ∨ Btw A' C' B') ∧ Cong A' B' A B
+  /- III.3：線段加法 -/
+  seg_add : ∀ A B C A' B' C', Btw A B C → Btw A' B' C' →
+    Cong A B A' B' → Cong B C B' C' → Cong A C A' C'
+
+  /- 角的全等：`CongA A B C D E F` 表示 ∠ABC ≅ ∠DEF（頂點在中間） -/
+  CongA : P → P → P → P → P → P → Prop
+  congA_refl : ∀ A B C, CongA A B C A B C
+  congA_symm : ∀ A B C D E F, CongA A B C D E F → CongA D E F A B C
+  congA_trans : ∀ A B C D E F G H I,
+    CongA A B C D E F → CongA D E F G H I → CongA A B C G H I
+  /- ∠ABC 與 ∠CBA 是同一個角 -/
+  congA_comm : ∀ A B C, CongA A B C C B A
+  /- III.5：SAS（兩邊夾一角全等 ⇒ 另一角全等） -/
+  sas : ∀ A B C A' B' C',
+    (∀ l : L, ¬ (Inc A l ∧ Inc B l ∧ Inc C l)) →
+    (∀ l : L, ¬ (Inc A' l ∧ Inc B' l ∧ Inc C' l)) →
+    Cong A B A' B' → Cong A C A' C' → CongA B A C B' A' C' → CongA A B C A' B' C'
 
   /- 公理 IV：平行公理 (Playfair) -/
   playfair : ∀ (A : P) (l : L), ¬ Inc A l →
@@ -138,6 +163,48 @@ theorem bt_on_line (G : Plane) {A B C : G.P} (h : G.Btw A B C) {l : G.L}
   rw [hlm]
   exact hCm
 
+/-! ### 更多關聯與平行定理 -/
+
+/-- 每條直線外都有點 -/
+theorem exists_point_not_on (G : Plane) (l : G.L) : ∃ A : G.P, ¬ G.Inc A l := by
+  obtain ⟨A, B, C, h⟩ := G.exists_noncollinear
+  by_cases hA : G.Inc A l
+  · by_cases hB : G.Inc B l
+    · by_cases hC : G.Inc C l
+      · exact absurd ⟨hA, hB, hC⟩ (h l)
+      · exact ⟨C, hC⟩
+    · exact ⟨B, hB⟩
+  · exact ⟨A, hA⟩
+
+/-- 平行的傳遞性：l ∥ m、m ∥ n 且 l ≠ n ⟹ l ∥ n -/
+theorem parallel_trans (G : Plane) {l m n : G.L}
+    (hlm : Parallel G l m) (hmn : Parallel G m n) (hln : l ≠ n) : Parallel G l n := by
+  intro A ⟨hAl, hAn⟩
+  have hAm : ¬ G.Inc A m := fun h => hlm A ⟨hAl, h⟩
+  exact hln (parallel_unique G hAm hAl (parallel_symm G hlm) hAn hmn)
+
+/-! ### 全等三角形 -/
+
+def NonCollinear (G : Plane) (A B C : G.P) : Prop :=
+  ∀ l : G.L, ¬ (G.Inc A l ∧ G.Inc B l ∧ G.Inc C l)
+
+theorem noncollinear_swap23 (G : Plane) {A B C : G.P}
+    (h : NonCollinear G A B C) : NonCollinear G A C B :=
+  fun l ⟨hA, hC, hB⟩ => h l ⟨hA, hB, hC⟩
+
+/-- 等腰三角形兩底角相等（pons asinorum），由 SAS 直接得到 -/
+theorem pons_asinorum (G : Plane) {A B C : G.P} (hnc : NonCollinear G A B C)
+    (hiso : G.Cong A B A C) : G.CongA A B C A C B :=
+  G.sas A B C A C B hnc (noncollinear_swap23 G hnc) hiso (G.cong_symm A B A C hiso)
+    (G.congA_comm B A C)
+
+/-- 直線外一點所在三角形的 Pasch 推論：線穿過 AB 中間，則穿過 AC 或 BC -/
+theorem pasch' (G : Plane) {A B C D : G.P} {l : G.L} (hnc : NonCollinear G A B C)
+    (hA : ¬ G.Inc A l) (hB : ¬ G.Inc B l) (hC : ¬ G.Inc C l)
+    (hD : G.Inc D l) (hADB : G.Btw A D B) :
+    ∃ E, G.Inc E l ∧ (G.Btw A E C ∨ G.Btw B E C) :=
+  G.pasch A B C l hnc hA hB hC ⟨D, hD, hADB⟩
+
 /-! ### 測試 -/
 
 example (G : Plane) (A B C : G.P) (h : G.Btw A B C) : ¬ G.Btw B A C := G.bt_not_left A B C h
@@ -146,5 +213,9 @@ example (G : Plane) (A B C : G.P) (h : G.Btw A B C) : Collinear G C B A :=
   (bt_collinear_perm G h).2.1
 example (G : Plane) (l : G.L) : ¬ Parallel G l l := not_parallel_self G l
 example (G : Plane) (A B : G.P) : G.Cong A B B A := cong_refl' G A B
+
+example (G : Plane) (l : G.L) : ∃ A : G.P, ¬ G.Inc A l := exists_point_not_on G l
+example (G : Plane) (A B C : G.P) (h : NonCollinear G A B C) (hc : G.Cong A B A C) :
+    G.CongA A B C A C B := pons_asinorum G h hc
 
 end HilbertGeometry

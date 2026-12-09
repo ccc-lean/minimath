@@ -34,9 +34,10 @@ structure Plane where
     ∃ E : P, Bet A B E ∧ Cong B E C D
 
   /- 公理 5：五線段公理 -/
-  five_segment : ∀ A A' B B' C C' D D' : P,
-    Cong A B A' B' → Cong B C B' C' → Cong A D A' D' →
-    Cong B D B' D' → Cong C D C' D' → Cong A C A' C'
+  five_segment : ∀ A B C D A' B' C' D' : P, A ≠ B →
+    Bet A B C → Bet A' B' C' →
+    Cong A B A' B' → Cong B C B' C' → Cong A D A' D' → Cong B D B' D' →
+    Cong C D C' D'
 
   /- 公理 6：介於的同一性 -/
   bet_id : ∀ A B : P, Bet A B A → A = B
@@ -50,15 +51,14 @@ structure Plane where
     ¬ (Bet A B C ∨ Bet B C A ∨ Bet C A B)
 
   /- 公理 9：上維度公理（平面性） -/
-  upper_dimension : ∀ A B C M Q : P, A ≠ B →
+  upper_dimension : ∀ A B C M Q : P, M ≠ Q →
     Cong A M A Q → Cong B M B Q → Cong C M C Q →
     Bet A B C ∨ Bet B C A ∨ Bet C A B
 
   /- 公理 10：歐幾里得公理（Tarski 形式的平行公理） -/
-  euclid : ∀ A B C D T A' B' C' D' : P,
-    A ≠ B → Bet A B T → Bet A' B' T →
-    Cong A B A' B' → Cong B C B' C' → Cong A D A' D' →
-    Cong C D C' D' → ∃ X : P, Bet T X C' ∧ Bet T X D'
+  euclid : ∀ A B C D T : P,
+    Bet A D T → Bet B D C → A ≠ D →
+    ∃ X Y : P, Bet A B X ∧ Bet A C Y ∧ Bet X T Y
 
   /- 註：連續性公理（Dedekind 型）在初階版本中為公理模式，此處省略，
      與 Hilbert.lean 省略阿基米德／完備性公理的處理相同。 -/
@@ -71,10 +71,10 @@ theorem lower_dimension' (G : Plane) : ∃ A B C : G.P, ¬ Col G A B C := by
   obtain ⟨A, B, C, h⟩ := G.lower_dimension
   exact ⟨A, B, C, h⟩
 
-theorem upper_dimension' (G : Plane) {A B C M Q : G.P} (hAB : A ≠ B) :
+theorem upper_dimension' (G : Plane) {A B C M Q : G.P} (hMQ : M ≠ Q) :
     G.Cong A M A Q → G.Cong B M B Q → G.Cong C M C Q → Col G A B C := by
   intro h1 h2 h3
-  exact G.upper_dimension A B C M Q hAB h1 h2 h3
+  exact G.upper_dimension A B C M Q hMQ h1 h2 h3
 
 /-! ### 全等的基本性質 -/
 
@@ -170,6 +170,76 @@ theorem col_perm_132 (G : Plane) {A B C : G.P} (h : Col G A B C) : Col G A C B :
 theorem col_perm_321 (G : Plane) {A B C : G.P} (h : Col G A B C) : Col G C B A :=
   col_perm_213 G (col_perm_231 G h)
 
+/-! ### 線段的加法與構造唯一性（Satz 2.11、2.12） -/
+
+/-- Satz 2.11：線段加法 -/
+theorem seg_add (G : Plane) {A B C A' B' C' : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet A' B' C')
+    (h3 : G.Cong A B A' B') (h4 : G.Cong B C B' C') : G.Cong A C A' C' := by
+  by_cases hAB : A = B
+  · subst hAB
+    have hA' : A' = B' := G.cong_id A' B' A (cong_symm G h3)
+    subst hA'
+    exact h4
+  · have h := G.five_segment A B C A A' B' C' A' hAB h1 h2 h3 h4
+      (cong_diag G A A') (cong_swap_both G h3)
+    exact cong_swap_both G h
+
+/-- Satz 2.12：在射線上截取定長線段，結果唯一 -/
+theorem seg_construction_unique (G : Plane) {Q A B C X Y : G.P} (hQA : Q ≠ A)
+    (h1 : G.Bet Q A X) (h2 : G.Cong A X B C)
+    (h3 : G.Bet Q A Y) (h4 : G.Cong A Y B C) : X = Y := by
+  have hXY : G.Cong A X A Y := cong_trans G h2 (cong_symm G h4)
+  have hQXY : G.Cong Q X Q Y := seg_add G h1 h3 (cong_refl G Q A) hXY
+  have h := G.five_segment Q A X X Q A X Y hQA h1 h1 (cong_refl G Q A) (cong_refl G A X) hQXY hXY
+  -- h : Cong X X X Y
+  exact G.cong_id X Y X (cong_symm G h)
+
+/-! ### 介於關係的傳遞性（Satz 3.5–3.7） -/
+
+/-- Satz 3.5a -/
+theorem bet_inner_trans (G : Plane) {A B C D : G.P}
+    (h1 : G.Bet A B D) (h2 : G.Bet B C D) : G.Bet A B C := by
+  obtain ⟨X, hX1, hX2⟩ := G.inner_pasch A B D B C h1 h2
+  have e : B = X := G.bet_id B X hX1
+  rw [← e] at hX2
+  exact bet_symm G hX2
+
+/-- Satz 3.6a -/
+theorem bet_inner_trans' (G : Plane) {A B C D : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet A C D) : G.Bet B C D :=
+  bet_symm G (bet_inner_trans G (bet_symm G h2) (bet_symm G h1))
+
+/-- Satz 3.7a：外傳遞性 -/
+theorem bet_outer_trans (G : Plane) {A B C D : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet B C D) (hBC : B ≠ C) : G.Bet A C D := by
+  obtain ⟨X, hX1, hX2⟩ := G.seg_construction A C C D
+  have hBCX : G.Bet B C X := bet_inner_trans' G h1 hX1
+  have e : X = D := seg_construction_unique G hBC hBCX hX2 h2 (cong_refl G C D)
+  rw [← e]
+  exact hX1
+
+/-- Satz 3.7b -/
+theorem bet_outer_trans' (G : Plane) {A B C D : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet B C D) (hBC : B ≠ C) : G.Bet A B D :=
+  bet_symm G (bet_outer_trans G (bet_symm G h2) (bet_symm G h1) (fun h => hBC h.symm))
+
+/-- Satz 3.5b -/
+theorem bet_trans_left (G : Plane) {A B C D : G.P}
+    (h1 : G.Bet A B D) (h2 : G.Bet B C D) : G.Bet A C D := by
+  have hABC := bet_inner_trans G h1 h2
+  by_cases hBC : B = C
+  · rw [← hBC]; exact h1
+  · exact bet_outer_trans G hABC h2 hBC
+
+/-- Satz 3.6b -/
+theorem bet_trans_right (G : Plane) {A B C D : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet A C D) : G.Bet A B D := by
+  have hBCD := bet_inner_trans' G h1 h2
+  by_cases hBC : B = C
+  · rw [hBC]; exact h2
+  · exact bet_outer_trans' G h1 hBCD hBC
+
 /-! ### 測試 -/
 
 example (G : Plane) (A B : G.P) : G.Bet A A B := bet_trivial_left G A B
@@ -178,5 +248,10 @@ example (G : Plane) (A B C D : G.P) (h : G.Cong A B C D) : G.Cong B A D C := con
 example (G : Plane) (A B : G.P) : G.Cong A A B B := cong_diag G A B
 example (G : Plane) (A B C : G.P) (h : Col G A B C) : Col G C B A := col_perm_321 G h
 example (G : Plane) : ∃ A B C : G.P, ¬ Col G A B C := lower_dimension' G
+
+example (G : Plane) (A B C D : G.P) (h1 : G.Bet A B D) (h2 : G.Bet B C D) : G.Bet A C D :=
+  bet_trans_left G h1 h2
+example (G : Plane) (A B C D : G.P) (h1 : G.Bet A B C) (h2 : G.Bet A C D) : G.Bet A B D :=
+  bet_trans_right G h1 h2
 
 end TarskiGeometry
