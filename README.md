@@ -15,7 +15,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus)
 | 體系 | 檔案 | 說明 |
 |------|------|------|
 | 1. 傳統群公理 | `algebra/Group.lean` | 以乘法、么元、逆元三個原始操作與四條公理定義群（另附環的基本性質） |
-| 2. 除法單一公理體系 | `algebra/DivisionGroup.lean` | Higman–Neumann：僅用一個原始操作「除法」與單一一條公理即可刻劃群 |
+| 2. 除法公理體系 | `algebra/DivisionGroup.lean` | 僅用一個原始操作「除法」與三條公理（D1–D3）定義群，推出傳統群公理並證兩種定義互相轉換；證每個群滿足 Higman–Neumann 單一公理 |
 
 ### 微積分 (calculus/)
 | 體系 | 檔案 | 說明 |
