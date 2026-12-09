@@ -1,0 +1,258 @@
+# `geometry/`：Hilbert 與 Tarski 幾何
+
+本領域以兩套不同的公理化體系描述平面幾何：Hilbert 幾何與 Tarski 幾何。
+
+兩者的出發點並不相同。Hilbert 幾何把「點」「直線」「點在直線上」列為基本對象，再加入次序、全等、角全等與平行公理；Tarski 幾何則只保留「點」以及 `Bet`（介於）與 `Cong`（線段全等）兩個基本關係，連線與共線都試著由它們推導。
+
+並列這兩套體系，是為了觀察同一批幾何內容如何依賴不同的原始概念。Hilbert 體系較接近熟悉的「點—線—關聯」語彙，Tarski 體系則顯示哪些概念其實可以從介於與全等推出，以及每個推導需要哪些額外公理。
+
+本 README 面向熟悉大學數學、但不一定熟悉 Lean 的讀者。表中的 Lean 名稱省略目前所在的命名空間，例如 `Plane.inc_exists` 指 `HilbertGeometry.Plane.inc_exists`。
+
+## 1. Hilbert 幾何
+
+### 1.1 歷史背景與原始概念
+
+Hilbert 的幾何公理化發表於 1899 年的《Grundlagen der Geometrie》。本檔採用其中以關聯、次序、全等與平行為主的骨架，但沒有實作完整的連續性部分。
+
+Hilbert 體系的基本資料如下：
+
+- `Plane.P`：點的類型。
+- `Plane.L`：直線的類型。
+- `Plane.Inc A l`：點 $A$ 位於直線 $l$ 上。
+- `Plane.Btw A B C`：$B$ 介於 $A$ 與 $C$ 之間。
+- `Plane.Cong A B C D`：線段 $AB$ 與線段 $CD$ 全等。
+- `Plane.CongA A B C D E F`：角 $\angle ABC$ 與角 $\angle DEF$ 全等。
+
+因此，直線與其關聯關係在此體系中是明確的原始資料，而非從其他關係定義所得。
+
+### 1.2 公理的數學意義
+
+#### 公理 I：關聯公理
+
+- `inc_exists`：任意兩個相異點 $A,B$，都存在一條同時通過兩點的直線。
+- `inc_unique`：任意兩個相異點至多決定一條直線。
+- `line_has_two`：每條直線至少包含兩個相異點。
+- `exists_noncollinear`：存在三個不在同一條直線上的點。
+
+前三項分別表達「直線存在」「直線唯一」及「直線不是空殼」；第四項則排除所有點都在同一直線上的退化情形。
+
+#### 公理 II：次序與 Pasch 公理
+
+- `bt_symm`：若 $B$ 介於 $A,C$ 之間，則 $B$ 也介於 $C,A$ 之間。
+- `bt_ne_left`、`bt_ne_ends`、`bt_ne_right`：有效的介於關係中，三個點兩兩相異。
+- `bt_not_left`、`bt_not_right`：排除互相矛盾的介於次序。
+- `bt_exists`：任意兩個相異點之間還有第三點。
+- `bt_collinear`：若 $B$ 介於 $A,C$ 之間，則 $A,B,C$ 共線。
+- `pasch`：若 $A,B,C$ 不共線，且直線 $l$ 穿過邊 $AB$ 的內部點 $D$，但不經過三個頂點，則 $l$ 必再與 $AC$ 或 $BC$ 相交。
+
+其中 `pasch` 是三角形截線形式的 Pasch 公理，也是後續推出許多平面內部幾何性質的核心。
+
+#### 公理 III：全等公理
+
+- `cong_refl`：$AB=AB$。
+- `cong_symm`：若 $AB=CD$，則 $CD=AB$。
+- `cong_trans`：若 $AB=CD$ 且 $CD=EF$，則 $AB=EF$。
+- `cong_swap_left`、`cong_swap_right`：交換端點不改變線段長度。
+- `seg_construct`：可在以 $A'$ 為起點、經過 $C'$ 的射線上截取與 $AB$ 全等的線段 $A'B'$。
+- `seg_add`：若 $B$ 介於 $A,C$ 之間，且 $AB$、$BC$ 分別與 $A'B'$、$B'C'$ 全等，則 $AC=A'C'$。
+
+角的全等另以 `CongA` 表示，並有自反、對稱、傳遞及交換角邊等規則。
+
+`sas` 是 SAS 全等判定：兩個三角形若相應的兩邊與夾角全等，則第三個相應角也全等。前提要求兩個三角形均不共線。
+
+#### 公理 IV：Playfair 平行公理
+
+`playfair` 表示：給定不在直線 $l$ 上的點 $A$，恰有一條通過 $A$ 且不與 $l$ 相交的直線。
+
+這正是現代教材常用的 Playfair 表述：過線外一點有且只有一條平行線。
+
+### 1.3 主要定理與證明想法
+
+- `line_unique` 與 `inter_unique` 直接來自「兩點決定唯一直線」；若兩條相異直線共有兩個點，就會違反該唯一性。
+- `bt_asymm`、`bt_irrefl`、`bt_exists_ne` 把次序公理整理成非對稱、非自反及端點相異等常用形式。
+- `bt_collinear_perm` 與 `bt_on_line` 說明介於三點共線，而且只要其中兩點已位於某條直線，第三點也必在該直線上。
+- `cong_swap_both` 與 `cong_refl'` 由線段全等的交換規則推出。
+- `not_parallel_self` 利用每條直線含兩個相異點，證明一行不可能與自身平行。
+- `parallel_exists`、`parallel_unique` 是 Playfair 公理的直接介面；`parallel_symm` 則只交換兩條直線的角色。
+- `parallel_trans` 的關鍵是平行線的唯一性：若兩條同樣平行於第三條直線的直線相交，就會在交點違反唯一性。
+- `exists_point_not_on` 使用不共線三點，證明任意直線外都有點。
+- `pons_asinorum` 是等腰三角形兩底角相等，直接套用 SAS。
+- `pasch'` 是 `pasch` 在非共線三角形與線段內點條件下的具體推論。
+
+### 1.4 數學 ↔ 程式對照表
+
+| 數學概念／定理 | Lean 名稱 | 檔案 |
+|---|---|---|
+| 平面結構 | `Plane` | `geometry/Hilbert.lean` |
+| 點的類型 | `Plane.P` | `geometry/Hilbert.lean` |
+| 直線的類型 | `Plane.L` | `geometry/Hilbert.lean` |
+| 點與直線的關聯 | `Plane.Inc` | `geometry/Hilbert.lean` |
+| 任意兩相異點存在共同直線 | `Plane.inc_exists` | `geometry/Hilbert.lean` |
+| 任意兩相異點決定唯一直線 | `Plane.inc_unique` | `geometry/Hilbert.lean` |
+| 每條直線含兩個相異點 | `Plane.line_has_two` | `geometry/Hilbert.lean` |
+| 存在不共線三點 | `Plane.exists_noncollinear` | `geometry/Hilbert.lean` |
+| 介於關係 | `Plane.Btw` | `geometry/Hilbert.lean` |
+| 介於關係的對稱性 | `Plane.bt_symm` | `geometry/Hilbert.lean` |
+| 介於端點相異 | `Plane.bt_ne_left` | `geometry/Hilbert.lean` |
+| 介於關係推出共線 | `Plane.bt_collinear` | `geometry/Hilbert.lean` |
+| Pasch 公理 | `Plane.pasch` | `geometry/Hilbert.lean` |
+| 線段全等關係 | `Plane.Cong` | `geometry/Hilbert.lean` |
+| 線段全等的傳遞性 | `Plane.cong_trans` | `geometry/Hilbert.lean` |
+| 截取指定長度線段 | `Plane.seg_construct` | `geometry/Hilbert.lean` |
+| 線段加法 | `Plane.seg_add` | `geometry/Hilbert.lean` |
+| 角全等關係 | `Plane.CongA` | `geometry/Hilbert.lean` |
+| 角全等的對稱性 | `Plane.congA_symm` | `geometry/Hilbert.lean` |
+| SAS 全等判定 | `Plane.sas` | `geometry/Hilbert.lean` |
+| Playfair 平行公理 | `Plane.playfair` | `geometry/Hilbert.lean` |
+| 共線的定義 | `Collinear` | `geometry/Hilbert.lean` |
+| 平行的定義 | `Parallel` | `geometry/Hilbert.lean` |
+| 不共線的定義 | `NonCollinear` | `geometry/Hilbert.lean` |
+| 兩相異直線不能共有兩點 | `inter_unique` | `geometry/Hilbert.lean` |
+| 兩點決定唯一直線 | `line_unique` | `geometry/Hilbert.lean` |
+| 介於次序不對稱 | `bt_asymm` | `geometry/Hilbert.lean` |
+| 介於三點共線 | `bt_collinear'` | `geometry/Hilbert.lean` |
+| 介於三點均在指定直線上 | `bt_on_line` | `geometry/Hilbert.lean` |
+| 直線外存在點 | `exists_point_not_on` | `geometry/Hilbert.lean` |
+| 平行關係的對稱性 | `parallel_symm` | `geometry/Hilbert.lean` |
+| 過線外一點的平行線唯一 | `parallel_unique` | `geometry/Hilbert.lean` |
+| 平行關係的傳遞性 | `parallel_trans` | `geometry/Hilbert.lean` |
+| 等腰三角形兩底角相等 | `pons_asinorum` | `geometry/Hilbert.lean` |
+| Pasch 公理的三角形形式 | `pasch'` | `geometry/Hilbert.lean` |
+
+### 1.5 設計取捨
+
+- 直線與關聯關係被明確列為原始資料，使「兩點唯一決定直線」及「平行線」能直接以幾何語句表述。
+- `Cong` 與 `CongA` 分開：前者只處理線段，後者直接處理角；本檔沒有再從線段公理推導角全等。
+- `Parallel` 被定義成沒有公共點的兩條直線，而非只針對某一指定交點。
+- 本檔只接受公理化證明，沒有引入座標、實數或笛卡兒平面作為替代模型。
+
+## 2. Tarski 幾何
+
+### 2.1 歷史背景與原始概念
+
+Tarski 幾何採點與度量關係的公理化路線。本檔採用 Szmielew–Tarski 版本，原始碼註解引用 Schwabhäuser、Szmielew 與 Tarski 的《Metamathematische Methoden in der Geometrie》。
+
+Tarski 體系的基本資料只有：
+
+- `Plane.P`：點的類型。
+- `Plane.Bet A B C`：$B$ 介於 $A$ 與 $C$ 之間。
+- `Plane.Cong A B C D`：線段 $AB$ 與線段 $CD$ 全等。
+
+直線不是獨立的原始對象；共線則定義為三點中至少一點介於其餘兩點之間。這種安排把「點、直線、線段」的傳統直覺拆開，要求幾何結構由較少但更細緻的關係重新建立。
+
+### 2.2 公理的數學意義
+
+- `cong_pseudo_refl`：$AB=BA$。這是「偽自反性」，一般的 $AB=AB$ 仍須另外推導。
+- `cong_inner_trans`：若 $AB=CD$ 且 $AB=EF$，則 $CD=EF$。
+- `cong_id`：若 $AB$ 與退化線段 $CC$ 全等，則 $A=B$。
+- `seg_construction`：可在射線 $AB$ 上截取線段 $BE$，使 $BE=CD$。
+- `five_segment`：五線段公理。已知 $A\ne B$、兩組介於關係及四組對應線段全等，可推出第五組 $CD=C'D'$。
+- `bet_id`：若 $B$ 介於 $A,A$ 之間，則 $A=B$。
+- `inner_pasch`：內 Pasch 公理，是推導介於關係對稱性及各種傳遞性的主要工具。
+- `lower_dimension`：存在三個點，任何一點都不介於其餘兩點之間，即存在非共線三點。
+- `upper_dimension`：平面性限制；若 $M\ne Q$，且 $A,B,C$ 分別與 $M,Q$ 等距，則 $A,B,C$ 共線。
+- `euclid`：Tarski 形式的歐幾里得平行公理。給定圖中的兩條相反方向射線後，存在 $X,Y$，分別位於 $AB,AC$ 的延長方向上，並使 $T$ 介於 $X,Y$ 之間。
+
+與 Hilbert 體系相比，這裡沒有獨立的直線、全等角或 `Parallel` 資料。
+
+### 2.3 主要定理與證明想法
+
+- `cong_trivial` 以 `cong_pseudo_refl` 和 `cong_inner_trans` 推出一般的全等自反性。
+- `cong_symm`、`cong_trans`、`cong_swap_left`、`cong_swap_right` 顯示常用的全等對稱與傳遞性都可從精簡公理推出。
+- `cong_diag` 先作線段構造，再用退化線段的同一性推出所有零線段 $AA$ 都等長。
+- `bet_trivial_right` 與 `bet_trivial_left` 建立端點介於關係 `Bet A B B` 與 `Bet A A B`。
+- `bet_symm` 把內 Pasch 公理用於退化介於關係，從而推出介於關係的對稱性。
+- `bet_eq_of_bet` 與 `bet_eq_ends` 用 `bet_id` 排除互不相容的介於次序。
+- `col_perm_231` 至 `col_perm_321` 顯示共線性不受點的排列影響。
+- `seg_add` 以五線段公理完成；退化情形則先處理零線段。
+- `seg_construction_unique` 先把兩條等長線段轉換成同一射線上的等距關係，再以五線段公理推出截取點唯一。
+- `bet_inner_trans`、`bet_inner_trans'` 與 `bet_outer_trans`、`bet_outer_trans'` 分別處理介於關係的內、外傳遞性。
+- `bet_trans_left` 與 `bet_trans_right` 合併內、外傳遞情形，形成常用的介於傳遞定理。
+- `lower_dimension'` 與 `upper_dimension'` 把維度公理包裝成較容易使用的定理介面。
+
+### 2.4 數學 ↔ 程式對照表
+
+| 數學概念／定理 | Lean 名稱 | 檔案 |
+|---|---|---|
+| 平面結構 | `Plane` | `geometry/Tarski.lean` |
+| 點的類型 | `Plane.P` | `geometry/Tarski.lean` |
+| 介於關係 | `Plane.Bet` | `geometry/Tarski.lean` |
+| 線段全等關係 | `Plane.Cong` | `geometry/Tarski.lean` |
+| 全等的偽自反性 | `Plane.cong_pseudo_refl` | `geometry/Tarski.lean` |
+| 全等的內傳遞性 | `Plane.cong_inner_trans` | `geometry/Tarski.lean` |
+| 退化線段的同一性 | `Plane.cong_id` | `geometry/Tarski.lean` |
+| 線段建構公理 | `Plane.seg_construction` | `geometry/Tarski.lean` |
+| 五線段公理 | `Plane.five_segment` | `geometry/Tarski.lean` |
+| 介於關係的同一性 | `Plane.bet_id` | `geometry/Tarski.lean` |
+| 內 Pasch 公理 | `Plane.inner_pasch` | `geometry/Tarski.lean` |
+| 下維度公理 | `Plane.lower_dimension` | `geometry/Tarski.lean` |
+| 上維度公理 | `Plane.upper_dimension` | `geometry/Tarski.lean` |
+| 歐幾里得平行公理 | `Plane.euclid` | `geometry/Tarski.lean` |
+| 共線的定義 | `Col` | `geometry/Tarski.lean` |
+| 全等自反性 | `cong_refl` | `geometry/Tarski.lean` |
+| 全等對稱性 | `cong_symm` | `geometry/Tarski.lean` |
+| 全等傳遞性 | `cong_trans` | `geometry/Tarski.lean` |
+| 零線段全等 | `cong_diag` | `geometry/Tarski.lean` |
+| 介於關係的對稱性 | `bet_symm` | `geometry/Tarski.lean` |
+| 介於次序的相容性 | `bet_eq_of_bet` | `geometry/Tarski.lean` |
+| 介於關係推出共線 | `col_of_bet` | `geometry/Tarski.lean` |
+| 線段加法 | `seg_add` | `geometry/Tarski.lean` |
+| 射線上定長截取唯一 | `seg_construction_unique` | `geometry/Tarski.lean` |
+| 介於關係的內傳遞性 | `bet_inner_trans` | `geometry/Tarski.lean` |
+| 介於關係的內傳遞性（另一形式） | `bet_inner_trans'` | `geometry/Tarski.lean` |
+| 介於關係的外傳遞性 | `bet_outer_trans` | `geometry/Tarski.lean` |
+| 介於關係的外傳遞性（另一形式） | `bet_outer_trans'` | `geometry/Tarski.lean` |
+| 左側介於傳遞定理 | `bet_trans_left` | `geometry/Tarski.lean` |
+| 右側介於傳遞定理 | `bet_trans_right` | `geometry/Tarski.lean` |
+| 存在非共線三點 | `lower_dimension'` | `geometry/Tarski.lean` |
+| 上維度條件推出共線 | `upper_dimension'` | `geometry/Tarski.lean` |
+
+### 2.5 設計取捨
+
+- 只以點、`Bet` 與 `Cong` 為基本資料，減少了獨立的直線與關聯公理，但使內 Pasch、五線段等公理承擔更多推導責任。
+- 全等的對稱性、傳遞性及真正的自反性不直接列為公理，而由偽自反性與內傳遞性推出。
+- 沒有獨立的角度全等關係；本檔的幾何內容集中在線段、介於、維度與平行公理。
+- 維度公理分成下維度與上維度兩部分，既保證存在非共線三點，也限制幾何不能具有更高維度的配置。
+- 同樣沒有使用座標或實數模型，而是直接操作公理結構。
+
+## 3. 兩套體系的對照
+
+| 比較面向 | Hilbert 體系 | Tarski 體系 |
+|---|---|---|
+| 基本對象 | 點、直線 | 點 |
+| 基本關聯 | `Inc` 明確記錄點線關係 | 無獨立關聯關係 |
+| 介於 | `Btw`，並另以 `bt_collinear` 推出共線 | `Bet`，`Col` 直接由三種介於排列定義 |
+| 線段全等 | `Cong` | `Cong` |
+| 角全等 | 有獨立的 `CongA` | 未定義 |
+| 平行 | `Parallel` 與 `playfair` | 以 `euclid` 表述，無獨立 `Parallel` 定義 |
+| 維度 | 有存在非共線三點的條件 | 同時列上下維度公理 |
+| 連續性 | 省略阿基米德／完備性部分 | 省略 Dedekind 型連續性公理模式 |
+| 證明風格 | 幾何語彙較直接，保留關聯、次序與角 | 偏向從介於及全等逐步重建幾何概念 |
+
+這種對照是概念上的，而不是 Lean 層面的等價證明。本目錄沒有對照檔，因此目前沒有把 Hilbert 的 `Inc`、`Btw`、`CongA` 與 Tarski 的 `Bet`、`Cong` 互相轉換的正式橋接定理。
+
+## 4. 已知限制
+
+### 原始碼明確註記的省略
+
+- `geometry/Tarski.lean` 註明：Dedekind 型連續性公理在初階版本中本來是公理模式，此處省略。
+- 同一註解指出，`geometry/Hilbert.lean` 也省略阿基米德公理與完備性公理。
+- 因此，這兩個檔案本身不提供完整歐氏幾何的連續性、Archimedean 性質或順序完備性保證。
+
+### 範圍限制
+
+- 兩套體系都沒有提供具體的 `Plane` 實例；目前內容是公理、定義與由公理推出的定理，不是笛卡兒平面模型。
+- Hilbert 檔列出存在非共線三點的下維度條件，但未見限制全體點只能構成二維的上維度公理；不能僅由本檔列出內容宣稱二維性。
+- Tarski 檔有完整的上、下維度公理，但沒有角全等或獨立的平行關係定義。
+- 沒有跨體系的正式翻譯層，也沒有連續性或完備性補充檔。
+
+## 5. 編譯與測試
+
+在 minimath 專案根目錄執行：
+
+```sh
+lake build
+./test.sh
+```
+
+`lake build` 會要求 Lean 檢查所有模組的 elaboration，包括 `geometry/Hilbert.lean` 與 `geometry/Tarski.lean`；`./test.sh` 則執行專案提供的測試入口。
