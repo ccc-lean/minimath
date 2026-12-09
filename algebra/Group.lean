@@ -1,4 +1,4 @@
-namespace MiniAlgebra
+namespace GroupAlgebra
 
 /- 群：以么元、乘法、逆元與四條公理定義 -/
 structure Group where
@@ -136,4 +136,4 @@ theorem neg_mul_neg (a b : R.Carrier) :
     _ = R.neg (R.neg (R.mul a b)) := by rw [mul_neg]
     _ = R.mul a b := neg_neg R (R.mul a b)
 
-end MiniAlgebra
+end GroupAlgebra

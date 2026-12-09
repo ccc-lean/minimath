@@ -1,4 +1,4 @@
-namespace MiniGeometry
+namespace HilbertGeometry
 
 structure Plane where
   P : Type
@@ -138,4 +138,13 @@ theorem bt_on_line (G : Plane) {A B C : G.P} (h : G.Btw A B C) {l : G.L}
   rw [hlm]
   exact hCm
 
-end MiniGeometry
+/-! ### 測試 -/
+
+example (G : Plane) (A B C : G.P) (h : G.Btw A B C) : ¬ G.Btw B A C := G.bt_not_left A B C h
+example (G : Plane) (A B C : G.P) (h : G.Btw A B C) : ¬ G.Btw A C B := bt_asymm G h
+example (G : Plane) (A B C : G.P) (h : G.Btw A B C) : Collinear G C B A :=
+  (bt_collinear_perm G h).2.1
+example (G : Plane) (l : G.L) : ¬ Parallel G l l := not_parallel_self G l
+example (G : Plane) (A B : G.P) : G.Cong A B B A := cong_refl' G A B
+
+end HilbertGeometry
