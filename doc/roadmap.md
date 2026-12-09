@@ -10,7 +10,7 @@
 | v0.4 | Lake 套件（`lakefile.toml`，檔案可互相 import）；`logic/Bridge.lean`：Hilbert ⇒ 自然演繹，且 Hilbert ⇔ 直覺主義自然演繹（無 RAA） | 完成 |
 | v0.5 | `logic/Completeness.lean`：古典自然演繹的完備性（反駁式語意樹證法），`Derives Γ φ ↔ Entails Γ φ` | 完成 |
 | v0.6 | `algebra/DivisionGroup.lean`：以「除法」為唯一原始操作的群公理（D1–D3），推出群公理，與傳統群互相轉換；證每個群滿足 Higman–Neumann 單一公理 | 完成（單一公理 ⇒ 群的反方向未形式化） |
-| v0.7 | `calculus/EpsilonDelta.lean`：ε–δ 極限、連續；極限的常數、恆等、加、負、減、唯一性；連續 ⇔ 極限 | |
+| v0.7 | `calculus/EpsilonDelta.lean`：ε–δ 極限、連續；極限的常數、恆等、加、負、減、唯一性；連續 ⇔ 極限 | 完成 |
 | v0.8 | 微積分補完：數列極限的負號／減法、導數加法與負號法則；ε–δ 與 Cauchy 檔案間的橋接 | |
 | v0.9 | 幾何補完：Tarski 介於關係的傳遞性（Satz 3.5–3.6）與線段構造唯一性；Hilbert 幾何更多關聯／平行定理 | |
 | v1.0 | 全部文件與 README 同步、`test.sh` 全綠 | |
