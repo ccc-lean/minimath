@@ -42,6 +42,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus, Measure)
 | `logic/Bridge.lean` | Hilbert 可證 ⇒ 自然演繹可推導；Hilbert 系統 ⇔ 直覺主義自然演繹（無 RAA） |
 | `logic/Completeness.lean` | 古典自然演繹的完備性：`Derives Γ φ ↔ Entails Γ φ` |
 | `algebra/DivisionGroup.lean` | 除法群 ⇄ 傳統群（`toGroup`／`ofGroup`，互為反向） |
+| `measure/Bridge.lean` | Daniell 積分 ⇒ 可數可加測度（μ A := I(1_A)）；測度 ⇒ 簡單函數積分（與表示法無關、線性、單調） |
 | `calculus/EpsilonDelta.lean` | `limit_iff_seqLimit`：Weierstrass ε–δ ⇔ Heine 序列式極限（證明在 `Cauchy.lean`） |
 
 ## 已知限制
