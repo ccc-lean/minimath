@@ -24,10 +24,10 @@ minimath 的 `calculus/` 領域只使用 Lean 4 核心的 `Rat`，不依賴 Math
 原始碼直接採用柯西序列、Heine 序列式極限與 Weierstrass ε–δ 極限的傳統名稱。
 其數學背景是：
 
-- 數列 $(s_n)$ 收斂到 $L$，表示對每個 $\varepsilon>0$，從某個指標以後，所有 $s_n$ 都落在 $(L-\varepsilon,L+\varepsilon)$ 中。
+- 數列 $`(s_n)`$ 收斂到 $`L`$ ，表示對每個 $`\varepsilon>0`$ ，從某個指標以後，所有 $`s_n`$ 都落在 $`(L-\varepsilon,L+\varepsilon)`$ 中。
 - 柯西序列不預先指定極限，只要求任意兩項在充分靠後的位置都能互相靠近。
-- Heine 判別法把函數極限改寫為：每一個逼近 $a$ 且不等於 $a$ 的數列，其函數值都逼近 $L$。
-- 導數則由差商 $\frac{f(x+h)-f(x)}{h}$ 的極限給出；這裡要求對每一個非零且趨近 $0$ 的增量數列 $h_n$，差商數列都收斂。
+- Heine 判別法把函數極限改寫為：每一個逼近 $`a`$ 且不等於 $`a`$ 的數列，其函數值都逼近 $`L`$ 。
+- 導數則由差商 $`\frac{f(x+h)-f(x)}{h}`$ 的極限給出；這裡要求對每一個非零且趨近 $`0`$ 的增量數列 $`h_n`$ ，差商數列都收斂。
 
 因此這個體系的核心不是直接檢查某個函數鄰域，而是先建立「尾部可控」的序列觀點，再把函數極限與導數都表述成序列命題。
 
@@ -41,71 +41,71 @@ minimath 的 `calculus/` 領域只使用 Lean 4 核心的 `Rat`，不依賴 Math
 | `Rat` 的全序與三歧性 | 任意兩數可比較；配合反自反性可處理唯一性 | `Rat.le_total`、`Rat.lt_iff_le_and_ne` |
 | 有理域運算 | 加法、乘法及非負性與大小關係相容 | `Rat.add_lt_add_left`、`Rat.mul_le_mul_of_nonneg_left` |
 | 乘法消去與非零元素可逆 | 支援除法、分式及倒數的代數恆等式 | `Rat.inv_mul_cancel`、`Rat.mul_inv_cancel` |
-| 除法是乘以倒數 | 把 $a/b$ 化為 $a\cdot b^{-1}$，統一代數證明 | `Rat.div_def` |
+| 除法是乘以倒數 | 把 $`a/b`$ 化為 $`a\cdot b^{-1}`$ ，統一代數證明 | `Rat.div_def` |
 | 自然數、整數轉為有理數 | 連接序數指標與有理數量，支援取整 | `Rat.natCast_add`、`Rat.le_ceil` |
 | 古典選擇 | 從非空存在性敘述中選出具體反例 | `Classical.choose`、`Classical.choose_spec` |
 
 其中「取整」並非只作形式上的轉換。
-`archimedean` 令 $c=\lceil 1/\eta\rceil$，並以 `c.toNat` 取得自然數上界，證明任意正有理數 $\eta$ 都存在 $N$，使所有 $n\ge N$ 都滿足
-$\frac1{n+1}<\eta$。
+`archimedean` 令 $`c=\lceil 1/\eta\rceil`$ ，並以 `c.toNat` 取得自然數上界，證明任意正有理數 $`\eta`$ 都存在 $`N`$ ，使所有 $`n\ge N`$ 都滿足
+$`\frac1{n+1}<\eta`$ 。
 這正是由序列逼近轉入點鄰域時所需的阿基米德性。
 
 五個主要定義的數學意義如下：
 
-- `Converges s L`：$s_n\to L$ 的 ε–N 定義，即對每個 $\varepsilon>0$，存在 $N$，使 $n\ge N$ 時
-  $L-\varepsilon<s_n<L+\varepsilon$。
-- `IsCauchy s`：對每個 $\varepsilon>0$，存在共同起點 $N$，使所有 $m,n\ge N$ 都滿足
-  $|s_m-s_n|<\varepsilon$ 的雙邊不等式形式。
-- `SeqLimit f a L`：Heine 序列式極限；所有 $s_n\ne a$ 且 $s_n\to a$ 的數列，都使 $f(s_n)\to L$。
-- `EpsDeltaLimit f a L`：Weierstrass 直接極限；每個輸出誤差 $\varepsilon$ 都由某個正半徑 $\delta$ 控制。
-- `HasDerivAt f x df`：差商序列的極限定義；對每個逐項非零且 $h_n\to0$ 的數列，都有
-  $\frac{f(x+h_n)-f(x)}{h_n}\to df$。
+- `Converges s L`： $`s_n\to L`$ 的 ε–N 定義，即對每個 $`\varepsilon>0`$ ，存在 $`N`$ ，使 $`n\ge N`$ 時
+  $`L-\varepsilon<s_n<L+\varepsilon`$ 。
+- `IsCauchy s`：對每個 $`\varepsilon>0`$ ，存在共同起點 $`N`$ ，使所有 $`m,n\ge N`$ 都滿足
+  $`|s_m-s_n|<\varepsilon`$ 的雙邊不等式形式。
+- `SeqLimit f a L`：Heine 序列式極限；所有 $`s_n\ne a`$ 且 $`s_n\to a`$ 的數列，都使 $`f(s_n)\to L`$ 。
+- `EpsDeltaLimit f a L`：Weierstrass 直接極限；每個輸出誤差 $`\varepsilon`$ 都由某個正半徑 $`\delta`$ 控制。
+- `HasDerivAt f x df`：差商序列的極限定義；對每個逐項非零且 $`h_n\to0`$ 的數列，都有
+  $`\frac{f(x+h_n)-f(x)}{h_n}\to df`$ 。
 
 ### 主要定理與證明想法
 
 #### 數列極限的唯一性
 
-若數列同時收斂到 $L<M$，取
-$\varepsilon=(M-L)/2>0$。
-收斂到 $L$ 的尾部落在 $(L-\varepsilon,L+\varepsilon)$，收斂到 $M$ 的尾部落在 $(M-\varepsilon,M+\varepsilon)$。
-這兩個區間在端點相接但不相交，於是同一個尾項必須同時嚴格大於 $M-\varepsilon$ 且小於 $L+\varepsilon$，得到矛盾。
-`converges_unique_lt` 保存這個矛盾步驟，`converges_unique` 再依全序性分成 $L=M$、$L<M$、$M<L$ 三種情況。
+若數列同時收斂到 $`L<M`$ ，取
+$`\varepsilon=(M-L)/2>0`$ 。
+收斂到 $`L`$ 的尾部落在 $`(L-\varepsilon,L+\varepsilon)`$ ，收斂到 $`M`$ 的尾部落在 $`(M-\varepsilon,M+\varepsilon)`$ 。
+這兩個區間在端點相接但不相交，於是同一個尾項必須同時嚴格大於 $`M-\varepsilon`$ 且小於 $`L+\varepsilon`$ ，得到矛盾。
+`converges_unique_lt` 保存這個矛盾步驟，`converges_unique` 再依全序性分成 $`L=M`$ 、 $`L<M`$ 、 $`M<L`$ 三種情況。
 
 #### 極限的代數運算
 
-- `converges_add` 對兩個數列各用 $\varepsilon/2$，再取兩者門檻的最大值。
-  若 $|s_n-L|<\varepsilon/2$ 且 $|t_n-M|<\varepsilon/2$，則兩者相加的誤差小於 $\varepsilon$。
-- `converges_neg` 不必縮小 $\varepsilon$；把不等式反向並套用負號運算即可。
+- `converges_add` 對兩個數列各用 $`\varepsilon/2`$ ，再取兩者門檻的最大值。
+  若 $`|s_n-L|<\varepsilon/2`$ 且 $`|t_n-M|<\varepsilon/2`$ ，則兩者相加的誤差小於 $`\varepsilon`$ 。
+- `converges_neg` 不必縮小 $`\varepsilon`$ ；把不等式反向並套用負號運算即可。
 - `converges_sub` 由加法與負號法則合成。
 
 #### 收斂數列必為柯西序列
 
-`converges_cauchy` 對給定 $\varepsilon$ 改用 $\varepsilon/2$。
-兩個尾項都位於極限 $L$ 的 $\varepsilon/2$ 鄰域內，因此彼此相距小於 $\varepsilon$。
+`converges_cauchy` 對給定 $`\varepsilon`$ 改用 $`\varepsilon/2`$ 。
+兩個尾項都位於極限 $`L`$ 的 $`\varepsilon/2`$ 鄰域內，因此彼此相距小於 $`\varepsilon`$ 。
 `near_near` 將這個「同一中心、同一半徑」的情況化成兩個所需的雙邊不等式。
 
 #### Heine 極限與 ε–δ 極限的等價
 
 `seqLimit_of_epsDelta` 是容易方向：
 
-1. 對輸出誤差 $\varepsilon$ 取得輸入半徑 $\delta$。
-2. 數列既然收斂到 $a$，便存在 $N$，使之後各項都進入 $(a-\delta,a+\delta)$。
-3. 對每個尾項套用 $\delta$ 的控制，便得到 $f(s_n)$ 位於 $L$ 的 $\varepsilon$ 鄰域內。
+1. 對輸出誤差 $`\varepsilon`$ 取得輸入半徑 $`\delta`$ 。
+2. 數列既然收斂到 $`a`$ ，便存在 $`N`$ ，使之後各項都進入 $`(a-\delta,a+\delta)`$ 。
+3. 對每個尾項套用 $`\delta`$ 的控制，便得到 $`f(s_n)`$ 位於 $`L`$ 的 $`\varepsilon`$ 鄰域內。
 
 `epsDelta_of_seqLimit` 是反向方向，證明採反證法：
 
-1. 若 ε–δ 極限失敗，則存在固定 $\varepsilon>0$，使每個 $\delta>0$ 都有靠近 $a$、但其函數值不在 $L$ 的 $\varepsilon$ 鄰域內的反例。
-2. 對每個 $n$ 選擇半徑 $\delta_n=1/(n+1)$ 的反例，組成數列 $(s_n)$。
-3. `archimedean` 保證 $s_n\to a$；`near_mono` 把較大的 $\varepsilon$ 鄰域縮小到 $\delta_n$ 鄰域。
-4. 序列式極限於是要求 $f(s_n)$ 最終進入 $L$ 的 $\varepsilon$ 鄰域，與每個 $s_n$ 都是反例矛盾。
+1. 若 ε–δ 極限失敗，則存在固定 $`\varepsilon>0`$ ，使每個 $`\delta>0`$ 都有靠近 $`a`$ 、但其函數值不在 $`L`$ 的 $`\varepsilon`$ 鄰域內的反例。
+2. 對每個 $`n`$ 選擇半徑 $`\delta_n=1/(n+1)`$ 的反例，組成數列 $`(s_n)`$ 。
+3. `archimedean` 保證 $`s_n\to a`$ ；`near_mono` 把較大的 $`\varepsilon`$ 鄰域縮小到 $`\delta_n`$ 鄰域。
+4. 序列式極限於是要求 $`f(s_n)`$ 最終進入 $`L`$ 的 $`\varepsilon`$ 鄰域，與每個 $`s_n`$ 都是反例矛盾。
 
 原始碼註解特別指出，反方向需要阿基米德性與選擇公理。
 阿基米德性已由 `archimedean` 對 `Rat` 證明；選擇部分則由 `Classical.choose` 實現。
 
 #### 導數的基本法則
 
-- `deriv_const` 直接把差商化為 $0/h=0$。
-- `deriv_id` 使用 $(x+h)-x=h$，所以差商恆為 $1$。
+- `deriv_const` 直接把差商化為 $`0/h=0`$ 。
+- `deriv_id` 使用 $`(x+h)-x=h`$ ，所以差商恆為 $`1`$ 。
 - `deriv_add` 先把差商拆成兩個差商之和，再套用數列極限的加法法則。
 - `deriv_neg` 把負號移到差商外，再套用收斂數列的負號法則。
 
@@ -113,7 +113,7 @@ $\varepsilon=(M-L)/2>0$。
 
 | 數學概念／定理 | Lean 名稱 | 檔案 |
 |---|---|---|
-| 數列收斂 $s_n\to L$ | `CauchyCalculus.Converges` | `calculus/Cauchy.lean` |
+| 數列收斂 $`s_n\to L`$ | `CauchyCalculus.Converges` | `calculus/Cauchy.lean` |
 | 常數數列收斂到自身 | `CauchyCalculus.converges_const` | `calculus/Cauchy.lean` |
 | 不同極限不可能同時成立 | `CauchyCalculus.converges_unique_lt` | `calculus/Cauchy.lean` |
 | 數列極限唯一 | `CauchyCalculus.converges_unique` | `calculus/Cauchy.lean` |
@@ -149,10 +149,10 @@ $\varepsilon=(M-L)/2>0$。
 ### 數學背景與基礎進路
 
 這個體系採 Weierstrass 的 ε–δ 語言。
-極限不是先寫成「對每條逼近數列」，而是直接說：對每個輸出誤差 $\varepsilon>0$，存在輸入半徑 $\delta>0$，使 $a$ 附近的所有 $x$ 都得到同樣的控制。
+極限不是先寫成「對每條逼近數列」，而是直接說：對每個輸出誤差 $`\varepsilon>0`$ ，存在輸入半徑 $`\delta>0`$ ，使 $`a`$ 附近的所有 $`x`$ 都得到同樣的控制。
 
-連續性則把極限值固定為 $f(a)$：
-$\lim_{x\to a}f(x)=f(a)$。
+連續性則把極限值固定為 $`f(a)`$ ：
+$`\lim_{x\to a}f(x)=f(a)`$ 。
 在此觀點下，連續性是函數在某一點的局部性質，而極限的四則運算可以直接透過誤差估計完成。
 
 原始碼的主要順序是：
@@ -170,7 +170,7 @@ $\lim_{x\to a}f(x)=f(a)$。
 
 | 底層契約 | 數學意義 | 原始碼中的例子 |
 |---|---|---|
-| 雙邊鄰域 | $a-r<x<a+r$ 表示 $x$ 距 $a$ 小於 $r$ | `Near` |
+| 雙邊鄰域 | $`a-r<x<a+r`$ 表示 $`x`$ 距 $`a`$ 小於 $`r`$ | `Near` |
 | 正數的最小值 | 同時保留兩條誤差限制時，取較嚴格者 | `rmin` |
 | 絕對值 | 將正負數統一成非負距離 | `rabs` |
 | 三角不等式 | 估計和的誤差 | `rabs_add` |
@@ -178,40 +178,40 @@ $\lim_{x\to a}f(x)=f(a)$。
 | 非零數可逆 | 倒數與除法極限所需 | `rabs_inv`、`Rat.div_def` |
 
 `Near` 是本體系的基本語言：
-`Near a r x` 展開後就是 $a-r<x<a+r$。
-由於不預先要求 $r>0$，型別本身不保證半徑有效；各個定理會另外提供 $r>0$ 或其他所需條件。
+`Near a r x` 展開後就是 $`a-r<x<a+r`$ 。
+由於不預先要求 $`r>0`$ ，型別本身不保證半徑有效；各個定理會另外提供 $`r>0`$ 或其他所需條件。
 
-`rmin a b` 定義為「若 $a\le b$ 則取 $a$，否則取 $b$」。
+`rmin a b` 定義為「若 $`a\le b`$ 則取 $`a`$ ，否則取 $`b`$ 」。
 它是只依賴核心有序域的兩數最小值，不需要 Mathlib 的通用 `min` 抽象。
 
 `rabs` 定義為
-$|x|=x$（若 $x\ge0$），否則 $|x|=-x$。
+$`|x|=x`$ （若 $`x\ge0`$ ），否則 $`|x|=-x`$ 。
 檔首註解說明基本鄰域刻意不用絕對值；到了乘法極限，三項誤差估計需要三角不等式與乘法相容性，因此才補上 `rabs`。
 
 `Limit` 與 `Continuous` 的差別在於：
 
-- `Limit f a L` 要求 $x\ne a$，只控制從函數極限中排除的點。
-- `Continuous f a` 允許 $x=a$，並要求極限值就是 $f(a)$。
+- `Limit f a L` 要求 $`x\ne a`$ ，只控制從函數極限中排除的點。
+- `Continuous f a` 允許 $`x=a`$ ，並要求極限值就是 $`f(a)`$ 。
 
 ### 主要定理與證明想法
 
 #### 極限的加、負與減
 
-`limit_add` 對兩個函數各取 $\varepsilon/2$，再以 `rmin` 合併兩個 $\delta$。
-`near_add` 證明兩個誤差不超過 $\varepsilon/2$ 的點，其和距 $L+M$ 不超過 $\varepsilon$。
+`limit_add` 對兩個函數各取 $`\varepsilon/2`$ ，再以 `rmin` 合併兩個 $`\delta`$ 。
+`near_add` 證明兩個誤差不超過 $`\varepsilon/2`$ 的點，其和距 $`L+M`$ 不超過 $`\varepsilon`$ 。
 
-`limit_neg` 把輸入的 $\delta$ 原樣保留，只把輸出區間反射到 $-L$。
+`limit_neg` 把輸入的 $`\delta`$ 原樣保留，只把輸出區間反射到 $`-L`$ 。
 `limit_sub` 再由加法與負號合成。
 
 #### 極限唯一性
 
-若同一函數在 $a$ 有兩個不同極限 $L<M$，則分別選取正半徑 $\delta_1,\delta_2$。
+若同一函數在 $`a`$ 有兩個不同極限 $`L<M`$ ，則分別選取正半徑 $`\delta_1,\delta_2`$ 。
 令
-$\delta=\min(\delta_1,\delta_2)$，
+$`\delta=\min(\delta_1,\delta_2)`$ ，
 並取共同見證點
-$x=a+\delta/2$。
-此點滿足 $x\ne a$，且位於 $a$ 的 $\delta$ 鄰域內，因此同時落入兩個極限所要求的鄰域。
-但以 $\varepsilon=(M-L)/2$ 分隔兩個極限時，這會要求同一點同時位於兩個不相交的區域，形成矛盾。
+$`x=a+\delta/2`$ 。
+此點滿足 $`x\ne a`$ ，且位於 $`a`$ 的 $`\delta`$ 鄰域內，因此同時落入兩個極限所要求的鄰域。
+但以 $`\varepsilon=(M-L)/2`$ 分隔兩個極限時，這會要求同一點同時位於兩個不相交的區域，形成矛盾。
 
 #### 連續性的判準
 
@@ -222,38 +222,38 @@ f\text{ 在 }a\text{ 連續}\quad\Longleftrightarrow\quad
 \]
 其中：
 
-- 從連續性到極限，只需忽略極限定義中的 $x\ne a$ 限制。
-- 從極限到連續性時，額外處理 $x=a$；此時函數值正是 $f(a)$，由 `near_self` 保證它在目標鄰域內。
+- 從連續性到極限，只需忽略極限定義中的 $`x\ne a`$ 限制。
+- 從極限到連續性時，額外處理 $`x=a`$ ；此時函數值正是 $`f(a)`$ ，由 `near_self` 保證它在目標鄰域內。
 
 #### 乘法極限
 
 `limit_mul` 是本檔最長的誤差估計。
 令
-$K=|L|+|M|+1$，
+$`K=|L|+|M|+1`$ ，
 並取
-$\eta=\min\left(1,\frac{\varepsilon/2}{K}\right)$。
-要求 $|f(x)-L|<\eta$ 且 $|g(x)-M|<\eta$。
+$`\eta=\min\left(1,\frac{\varepsilon/2}{K}\right)`$ 。
+要求 $`|f(x)-L|<\eta`$ 且 $`|g(x)-M|<\eta`$ 。
 
-由 $\eta\le1$ 得 $\eta^2\le\eta$，再使用
+由 $`\eta\le1`$ 得 $`\eta^2\le\eta`$ ，再使用
 \[
 fg-LM=(f-L)(g-M)+L(g-M)+M(f-L)
 \]
 逐項估計：
 
-- $|(f-L)(g-M)|\le\eta^2\le\eta$；
-- $|L(g-M)|\le|L|\eta$；
-- $|M(f-L)|\le|M|\eta$。
+- $`|(f-L)(g-M)|\le\eta^2\le\eta`$ ；
+- $`|L(g-M)|\le|L|\eta`$ ；
+- $`|M(f-L)|\le|M|\eta`$ 。
 
 三項總和至多為
-$\eta(|L|+|M|+1)=\eta K\le\varepsilon/2$，
-因此嚴格小於所需的 $\varepsilon$。
+$`\eta(|L|+|M|+1)=\eta K\le\varepsilon/2`$ ，
+因此嚴格小於所需的 $`\varepsilon`$ 。
 
 #### 倒數與除法極限
 
-`limit_inv` 假設極限值 $M\ne0$，令 $m=|M|$。
+`limit_inv` 假設極限值 $`M\ne0`$ ，令 $`m=|M|`$ 。
 先取
-$\eta=\min\left(\frac m2,\frac{\varepsilon m^2}{2}\right)$，
-使 $|g(x)-M|<\eta$ 蘊含 $|g(x)|>m/2$，從而 $g(x)\ne0$。
+$`\eta=\min\left(\frac m2,\frac{\varepsilon m^2}{2}\right)`$ ，
+使 $`|g(x)-M|<\eta`$ 蘊含 $`|g(x)|>m/2`$ ，從而 $`g(x)\ne0`$ 。
 
 接著使用
 \[
@@ -261,7 +261,7 @@ g(x)^{-1}-M^{-1}
 =(M-g(x))\bigl(g(x)^{-1}M^{-1}\bigr)
 \]
 以及
-$\left|\frac1{g(x)}\right|<\frac1{m/2}$
+$`\left|\frac1{g(x)}\right|<\frac1{m/2}`$
 估計倒數的誤差。
 
 `limit_div` 把除法改寫成乘法與倒數，再套用 `limit_mul` 與 `limit_inv`。
@@ -270,7 +270,7 @@ $\left|\frac1{g(x)}\right|<\frac1{m/2}$
 
 | 數學概念／定理 | Lean 名稱 | 檔案 |
 |---|---|---|
-| 雙邊鄰域 $a-r<x<a+r$ | `EpsilonDelta.Near` | `calculus/EpsilonDelta.lean` |
+| 雙邊鄰域 $`a-r<x<a+r`$ | `EpsilonDelta.Near` | `calculus/EpsilonDelta.lean` |
 | 兩個有理數的最小值 | `EpsilonDelta.rmin` | `calculus/EpsilonDelta.lean` |
 | 最小值不大於左、右引數 | `EpsilonDelta.rmin_le_left`、`EpsilonDelta.rmin_le_right` | `calculus/EpsilonDelta.lean` |
 | 正數的最小值仍為正 | `EpsilonDelta.rmin_pos` | `calculus/EpsilonDelta.lean` |
@@ -280,7 +280,7 @@ $\left|\frac1{g(x)}\right|<\frac1{m/2}$
 | 鄰域的負號像 | `EpsilonDelta.near_neg` | `calculus/EpsilonDelta.lean` |
 | 兩個不同極限的鄰域不能重疊 | `EpsilonDelta.near_near_false` | `calculus/EpsilonDelta.lean` |
 | Weierstrass ε–δ 極限 | `EpsilonDelta.Limit` | `calculus/EpsilonDelta.lean` |
-| 函數在點 $a$ 連續 | `EpsilonDelta.Continuous` | `calculus/EpsilonDelta.lean` |
+| 函數在點 $`a`$ 連續 | `EpsilonDelta.Continuous` | `calculus/EpsilonDelta.lean` |
 | 常數函數的極限 | `EpsilonDelta.limit_const` | `calculus/EpsilonDelta.lean` |
 | 恆等函數的極限 | `EpsilonDelta.limit_id` | `calculus/EpsilonDelta.lean` |
 | 和函數的極限 | `EpsilonDelta.limit_add` | `calculus/EpsilonDelta.lean` |
@@ -295,7 +295,7 @@ $\left|\frac1{g(x)}\right|<\frac1{m/2}$
 | 差函數連續 | `EpsilonDelta.continuous_sub` | `calculus/EpsilonDelta.lean` |
 | 有理數絕對值 | `EpsilonDelta.rabs` | `calculus/EpsilonDelta.lean` |
 | 絕對值的非負性 | `EpsilonDelta.rabs_nonneg` | `calculus/EpsilonDelta.lean` |
-| $|x|<r\iff-r<x<r$ | `EpsilonDelta.rabs_lt` | `calculus/EpsilonDelta.lean` |
+| $`|x|<r\iff-r<x<r`$ | `EpsilonDelta.rabs_lt` | `calculus/EpsilonDelta.lean` |
 | 絕對值三角不等式 | `EpsilonDelta.rabs_add` | `calculus/EpsilonDelta.lean` |
 | 絕對值與乘法相容 | `EpsilonDelta.rabs_mul` | `calculus/EpsilonDelta.lean` |
 | 鄰域等價於絕對值距離 | `EpsilonDelta.near_iff_rabs` | `calculus/EpsilonDelta.lean` |
@@ -310,9 +310,9 @@ $\left|\frac1{g(x)}\right|<\frac1{m/2}$
 - 以 `Near` 作為基本語言能讓基本極限定理只依賴雙邊不等式，符合檔首「避免絕對值」的設計。
 - 乘法極限需要三角不等式與乘法相容性，因此後段仍需引入 `rabs`；這不是另建實數絕對值型別，而是在 `Rat` 上定義所需運算。
 - `rmin` 只處理兩個正半徑，避免引入 Mathlib 的一般最小值抽象。
-- 乘法極限使用常數 $K=|L|+|M|+1$，把乘積誤差拆成三項；證明較長，但每一步都直接對應標準 $\varepsilon$–$\delta$ 估計。
+- 乘法極限使用常數 $`K=|L|+|M|+1`$ ，把乘積誤差拆成三項；證明較長，但每一步都直接對應標準 $`\varepsilon`$ – $`\delta`$ 估計。
 - 倒數與除法極限必須要求極限值非零；這是有理域中倒數存在的必要限制。
-- `Continuous` 包含 $x=a$，而 `Limit` 排除 $x=a$；`continuous_iff_limit` 明確處理這個差異。
+- `Continuous` 包含 $`x=a`$ ，而 `Limit` 排除 $`x=a`$ ；`continuous_iff_limit` 明確處理這個差異。
 
 ## 跨檔對照與橋接
 
@@ -340,7 +340,7 @@ $\left|\frac1{g(x)}\right|<\frac1{m/2}$
 ## 已知限制與目前範圍
 
 - 兩個體系都只處理 `Rat` 上的數列與 `Rat → Rat` 函數，沒有處理無理數、實數或實數的完備性。
-- `Cauchy.lean` 證明「收斂 $\Rightarrow$ 柯西」，但沒有提供「柯西 $\Rightarrow$ 收斂」；在 `Rat` 上也不能把後者當成實數完備性的替代物。
+- `Cauchy.lean` 證明「收斂 $`\Rightarrow`$ 柯西」，但沒有提供「柯西 $`\Rightarrow`$ 收斂」；在 `Rat` 上也不能把後者當成實數完備性的替代物。
 - `HasDerivAt` 只涵蓋有序增量序列的差商極限；目前沒有在此檔證明乘積、商、鏈式等導數法則。
 - `EpsilonDelta.lean` 專注於極限、連續、乘除法；導數的內容集中於 `Cauchy.lean`。
 - `limit_inv` 與 `limit_div` 要求極限值不為零，沒有處理在零附近發散或未定義倒數的情形。

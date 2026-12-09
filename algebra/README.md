@@ -61,13 +61,13 @@
 
 ### 主要定理與證明想法
 
-- **么元唯一性**：若某元素 \(e\) 滿足 \(ea=a\) 對所有 \(a\) 成立，則令 \(a=1\)，再使用右么元律，可得 \(e1=1\)，因此 \(e=1\)。
-- **逆元唯一性**：若 \(ab=1\)，則由 \(a^{-1}a=1\) 和結合律，
+- **么元唯一性**：若某元素 $`e`$ 滿足 $`ea=a`$ 對所有 $`a`$ 成立，則令 $`a=1`$ ，再使用右么元律，可得 $`e1=1`$ ，因此 $`e=1`$ 。
+- **逆元唯一性**：若 $`ab=1`$ ，則由 $`a^{-1}a=1`$ 和結合律，
   \[
   b=1b=(a^{-1}a)b=a^{-1}(ab)=a^{-1}1=a^{-1}.
   \]
-- **雙重逆元**：把 \(a^{-1}a=1\) 套用逆元唯一性，即得 \((a^{-1})^{-1}=a\)。
-- **消去律**：從 \(ab=ac\) 出發，左乘 \(a^{-1}\)；從 \(ba=ca\) 出發，右乘 \(a^{-1}\)，即可消去共同的因子。
+- **雙重逆元**：把 $`a^{-1}a=1`$ 套用逆元唯一性，即得 $`(a^{-1})^{-1}=a`$ 。
+- **消去律**：從 $`ab=ac`$ 出發，左乘 $`a^{-1}`$ ；從 $`ba=ca`$ 出發，右乘 $`a^{-1}`$ ，即可消去共同的因子。
 - **反序公式**：先證明
   \[
   ab\,b^{-1}a^{-1}=1,
@@ -130,14 +130,14 @@ a/b=a\cdot b^{-1},
    \[
    x/x=y/y.
    \]
-   因此可以將共同值記為么元 \(1\)。
+   因此可以將共同值記為么元 $`1`$ 。
 
 2. **D2：么元可從右側消去**  
    `div_e` 表示
    \[
    x/(x/x)=x.
    \]
-   配合 D1，這就是 \(x/1=x\)。
+   配合 D1，這就是 $`x/1=x`$ 。
 
 3. **D3：共同右除數可消去**  
    `div_div_div` 表示
@@ -155,12 +155,12 @@ a/b=a\cdot b^{-1},
 
 ### 主要定理與證明想法
 
-- **么元與右除法**：由 D1 得到 \(x/x=1\)，再由 D2 得到 \(x/1=x\)。
-- **反序除法**：將 D3 用於 \(x=b,y=a,z=b\)，可得
+- **么元與右除法**：由 D1 得到 $`x/x=1`$ ，再由 D2 得到 $`x/1=x`$ 。
+- **反序除法**：將 D3 用於 $`x=b,y=a,z=b`$ ，可得
   \[
   1/(a/b)=b/a.
   \]
-- **雙重逆元**：因為 \(y^{-1}=1/y\)，而 \(1/(a/b)=b/a\)，所以
+- **雙重逆元**：因為 $`y^{-1}=1/y`$ ，而 $`1/(a/b)=b/a`$ ，所以
   \[
   (y^{-1})^{-1}=1/(1/y)=y.
   \]
@@ -168,7 +168,7 @@ a/b=a\cdot b^{-1},
   \[
   x/(b/y)=(x/y^{-1})/b.
   \]
-  證明中先由 D3 消去共同的右因數，再把 \(1/y\) 展開成逆元。
+  證明中先由 D3 消去共同的右因數，再把 $`1/y`$ 展開成逆元。
 - **乘法結合律**：`mul_assoc` 以傳統群乘法展開目標，然後利用反序公式與 `div_div_eq` 重新排列括號；這是從除法公理重建傳統群公理的核心步驟。
 - **轉換為傳統群**：`toGroup` 把推導出的乘法、么元與逆元組裝成 `GroupAlgebra.Group`。
 - **由傳統群建立除法群**：`ofGroup` 定義
@@ -181,12 +181,12 @@ a/b=a\cdot b^{-1},
   \[
   (x/x)/y=y^{-1},\qquad (x/x)/x=x^{-1},
   \]
-  再以 D3 消去共同的 \(z\)，把內層商化為 \(y^{-1}/x^{-1}\)。最後使用 `div_div_eq` 與雙重逆元得到目標 \(y\)。
+  再以 D3 消去共同的 $`z`$ ，把內層商化為 $`y^{-1}/x^{-1}`$ 。最後使用 `div_div_eq` 與雙重逆元得到目標 $`y`$ 。
 - **整數減法模型**：`intDivGroup` 取
   \[
   a/b:=a-b.
   \]
-  此時 D1 是 \(x-x=0\)，D2 是 \(x-(x-x)=x\)，D3 是 \((x-z)-(y-z)=x-y\)；由推導出的乘法即為整數加法。
+  此時 D1 是 $`x-x=0`$ ，D2 是 $`x-(x-x)=x`$ ，D3 是 $`(x-z)-(y-z)=x-y`$ ；由推導出的乘法即為整數加法。
 
 ### 數學 ↔ 程式對照表
 
@@ -201,11 +201,11 @@ a/b=a\cdot b^{-1},
 | 推導出的么元 | `DivisionGroup.one` | `algebra/DivisionGroup.lean` |
 | 推導出的逆元 | `DivisionGroup.inv` | `algebra/DivisionGroup.lean` |
 | 推導出的乘法 | `DivisionGroup.mul` | `algebra/DivisionGroup.lean` |
-| \(x/x=1\) | `DivisionGroup.div_self` | `algebra/DivisionGroup.lean` |
-| \(x/1=x\) | `DivisionGroup.div_one` | `algebra/DivisionGroup.lean` |
-| \(1/(a/b)=b/a\) | `DivisionGroup.one_div_div` | `algebra/DivisionGroup.lean` |
+| $`x/x=1`$ | `DivisionGroup.div_self` | `algebra/DivisionGroup.lean` |
+| $`x/1=x`$ | `DivisionGroup.div_one` | `algebra/DivisionGroup.lean` |
+| $`1/(a/b)=b/a`$ | `DivisionGroup.one_div_div` | `algebra/DivisionGroup.lean` |
 | 雙重逆元 | `DivisionGroup.inv_inv` | `algebra/DivisionGroup.lean` |
-| \(x/y=x\cdot y^{-1}\) | `DivisionGroup.div_eq_mul_inv` | `algebra/DivisionGroup.lean` |
+| $`x/y=x\cdot y^{-1}`$ | `DivisionGroup.div_eq_mul_inv` | `algebra/DivisionGroup.lean` |
 | 除法重排恆等式 | `DivisionGroup.div_div_eq` | `algebra/DivisionGroup.lean` |
 | 推導出的乘法結合律 | `DivisionGroup.mul_assoc` | `algebra/DivisionGroup.lean` |
 | 推導出的左么元律 | `DivisionGroup.one_mul` | `algebra/DivisionGroup.lean` |
@@ -228,16 +228,16 @@ a/b=a\cdot b^{-1},
 
 - 原始介面只有 `div`，使 D1–D3 成為唯一需要檢查的公理；么元、逆元和乘法均由定義產生。
 - D3 直接編碼共同右除數的消去性，這是傳統群公理在除法語言中的強烈對應。
-- `one` 的定義需要從載體選出一個元素，因此推導區段要求 `Inhabited G.Carrier`，並以 `default` 作為 \(a/a\) 中的 \(a\)。
+- `one` 的定義需要從載體選出一個元素，因此推導區段要求 `Inhabited G.Carrier`，並以 `default` 作為 $`a/a`$ 中的 $`a`$ 。
 - `div` 本身沒有被假定具有結合律；需要的是 D1–D3 所帶來的不同結構。
 - `ofGroup` 與 `toGroup` 保留具體運算值，而不是只主張兩種結構在型別層面上「相同」。
-- 整數減法提供容易核對的具體模型：推導出的么元是 \(0\)，逆元是 \(-a\)，乘法是加法。
+- 整數減法提供容易核對的具體模型：推導出的么元是 $`0`$ ，逆元是 $`-a`$ ，乘法是加法。
 
 ## 兩套群體系的對照
 
 | 數學問題 | 傳統群 | 除法群 |
 |---|---|---|
-| 基本運算 | \(a\cdot b\) | \(a/b\) |
+| 基本運算 | $`a\cdot b`$ | $`a/b`$ |
 | 么元 | `GroupAlgebra.Group.one` | `DivisionGroup.one` |
 | 逆元 | `GroupAlgebra.Group.inv` | `DivisionGroup.inv` |
 | 群公理 | 結合律、么元律、雙側逆元律 | D1、D2、D3 |
@@ -265,10 +265,10 @@ a/b=a\cdot b^{-1},
 ### 主要定理與證明想法
 
 - `neg_add` 以加法交換律把 `(-a)+a=0` 改寫成 `a+(-a)=0`。
-- `add_left_cancel` 在等式兩側加上 \((-a)\)，再利用結合律把括號移到適當位置。
-- `neg_unique` 證明若 \(a+b=0\)，則 \(b=-a\)。
+- `add_left_cancel` 在等式兩側加上 $`(-a)`$ ，再利用結合律把括號移到適當位置。
+- `neg_unique` 證明若 $`a+b=0`$ ，則 $`b=-a`$ 。
 - `neg_neg` 由負元唯一性推出。
-- `mul_zero` 使用分配律得到 \(a0=a(0+0)=a0+0\)，再以加法消去律推出 \(a0=0\)。
+- `mul_zero` 使用分配律得到 $`a0=a(0+0)=a0+0`$ ，再以加法消去律推出 $`a0=0`$ 。
 - `zero_mul` 對右分配律作完全類似的推導。
 - `mul_neg`、`neg_mul` 說明負號可移過乘法。
 - `neg_mul_neg` 結合兩種負號公式與雙重負元，得出
@@ -309,7 +309,7 @@ a/b=a\cdot b^{-1},
 ### 設計取捨
 
 - `mul_zero`、`zero_mul`、雙重負元及負號與乘法的公式都留作定理，以便展示它們如何由分配律、交換律與消去律推出。
-- 結構沒有要求 \(0\ne1\)，因此也涵蓋零環。
+- 結構沒有要求 $`0\ne1`$ ，因此也涵蓋零環。
 - 結構沒有要求乘法交換，因此涵蓋一般環而非僅交換環。
 - `Ring` 是 `Group.lean` 中的獨立補充結構；原始碼尚未把它接到群、除法群或同態理論上。
 

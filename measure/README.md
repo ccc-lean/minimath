@@ -18,58 +18,73 @@ Lebesgue 在 1902 年建立以可測集合、測度及可測函數積分為核�
 
 集合以 `Set α := α → Prop` 表示。若 `S : SigmaAlg α`，則 `S.Meas A` 表示集合 `A` 可測。σ-代數公理是：
 
-1. **空集可測**：$\varnothing\in S$。
-2. **對補集封閉**：若 $A\in S$，則 $A^c\in S$。
-3. **對可數聯集封閉**：若 $A_n\in S$ 對所有 $n$ 成立，則 $\bigcup_n A_n\in S$。
+1. **空集可測**： $`\varnothing\in S`$ 。
+2. **對補集封閉**：若 $`A\in S`$ ，則 $`A^c\in S`$ 。
+3. **對可數聯集封閉**：若 $`A_n\in S`$ 對所有 $`n`$ 成立，則 $`\bigcup_n A_n\in S`$ 。
 
-`Measure S` 再賦予每個可測集合一個有理數測度 $\mu(A)$：
+`Measure S` 再賦予每個可測集合一個有理數測度 $`\mu(A)`$ ：
 
-1. **非負性**：$\mu(A)\ge 0$。
-2. **空集為零**：$\mu(\varnothing)=0$。
-3. **可數可加性**：若 $(A_n)$ 兩兩不相交且皆可測，則
-   $$
-   \lim_{N\to\infty}\sum_{n<N}\mu(A_n)=\mu\!\left(\bigcup_n A_n\right).
-   $$
+1. **非負性**： $`\mu(A)\ge 0`$ 。
+2. **空集為零**： $`\mu(\varnothing)=0`$ 。
+3. **可數可加性**：若 $`(A_n)`$ 兩兩不相交且皆可測，則
+
+$$
+\lim_{N\to\infty}\sum_{n<N}\mu(A_n)=\mu\!\left(\bigcup_n A_n\right).
+$$
 
 Lean 核心沒有實數，因此原始碼使用 `Rat`，並只處理有限測度；可數和的極限沿用 `calculus/Cauchy.lean` 中的 `Converges`。
 
 ### 主要定理與證明想法
 
 - **σ-代數的封閉性**：有限並集由把序列後面補上無窮多個空集來表示。交集則透過 De Morgan 律
-  $$
-  A\cap B=(A^c\cup B^c)^c
-  $$
-  化成補集與聯集。
+
+$$
+A\cap B=(A^c\cup B^c)^c
+$$
+
+化成補集與聯集。
 - **有限可加性**：把兩個不相交集合嵌入 `seq2 A B`，再由可數可加性推出
-  $$
-  \mu(A\cup B)=\mu(A)+\mu(B).
-  $$
-  證明中將部分和與由 `psum_two` 給出的最終值比較，再利用極限的唯一性。
-- **差集、補集與單調性**：若 $A\subseteq B$，先分解
-  $$
-  B=A\cup(B\setminus A),
-  $$
-  再由可加性得到 $\mu(B\setminus A)=\mu(B)-\mu(A)$。非負性隨即推出 $\mu(A)\le\mu(B)$。
+
+$$
+\mu(A\cup B)=\mu(A)+\mu(B).
+$$
+
+證明中將部分和與由 `psum_two` 給出的最終值比較，再利用極限的唯一性。
+- **差集、補集與單調性**：若 $`A\subseteq B`$ ，先分解
+
+$$
+B=A\cup(B\setminus A),
+$$
+
+再由可加性得到 $`\mu(B\setminus A)=\mu(B)-\mu(A)`$ 。非負性隨即推出 $`\mu(A)\le\mu(B)`$ 。
 - **容斥原理**：同時使用
-  $$
-  A\cup B=A\cup(B\setminus A),\qquad
+
+$$
+A\cup B=A\cup(B\setminus A),\qquad
   B=(A\cap B)\cup(B\setminus A),
-  $$
-  得到 $\mu(A\cup B)+\mu(A\cap B)=\mu(A)+\mu(B)$。
-- **下方連續性**：對遞增序列 $A_n$，建立互不相交的「差分層」
-  $$
-  D_0=A_0,\qquad D_{n+1}=A_{n+1}\setminus A_n.
-  $$
-  對 $D_n$ 使用可數可加性，再以差集公式整理部分和，即得
-  $$
-  \mu(A_n)\longrightarrow\mu\!\left(\bigcup_n A_n\right).
-  $$
+$$
+
+得到 $`\mu(A\cup B)+\mu(A\cap B)=\mu(A)+\mu(B)`$ 。
+- **下方連續性**：對遞增序列 $`A_n`$ ，建立互不相交的「差分層」
+
+$$
+D_0=A_0,\qquad D_{n+1}=A_{n+1}\setminus A_n.
+$$
+
+對 $`D_n`$ 使用可數可加性，再以差集公式整理部分和，即得
+
+$$
+\mu(A_n)\longrightarrow\mu\!\left(\bigcup_n A_n\right).
+$$
+
 - **上方連續性**：對遞減序列考慮補集，利用
-  $$
-  \mu(A^c)=\mu(\Omega)-\mu(A)
-  $$
-  轉回下方連續性。這一步使用總集測度為有限值，故此定理只適用於有限測度。
-- **模型測度**：`dirac x` 給包含 $x$ 的集合測度 1，其餘集合測度 0；`zeroMeasure` 把每個集合的測度都定為 0。
+
+$$
+\mu(A^c)=\mu(\Omega)-\mu(A)
+$$
+
+轉回下方連續性。這一步使用總集測度為有限值，故此定理只適用於有限測度。
+- **模型測度**：`dirac x` 給包含 $`x`$ 的集合測度 1，其餘集合測度 0；`zeroMeasure` 把每個集合的測度都定為 0。
 
 ### 數學 ↔ 程式對照表
 
@@ -126,41 +141,54 @@ Daniell 在 1918 年提出積分優先的公理化進路：不必先指定可測
 2. `L` 對零函數、加法、數乘、`fmax` 與 `fmin` 封閉，故在逐點運算下形成向量格。
 3. 一個積分泛函 `I : (α → Rat) → Rat`。
 4. 線性：
-   $$
-   I(f+g)=I(f)+I(g),\qquad I(cf)=cI(f).
-   $$
-5. 正性：若 $f\ge0$，則 $I(f)\ge0$。
-6. **Daniell 條件**：若每個 $F_n\in L$、逐點遞減
-   $$
-   F_{n+1}(x)\le F_n(x),
-   $$
-   且對每個 $x$ 都有 $F_n(x)\to0$，則
-   $$
-   I(F_n)\longrightarrow0.
-   $$
+
+$$
+I(f+g)=I(f)+I(g),\qquad I(cf)=cI(f).
+$$
+
+5. 正性：若 $`f\ge0`$ ，則 $`I(f)\ge0`$ 。
+6. **Daniell 條件**：若每個 $`F_n\in L`$ 、逐點遞減
+
+$$
+F_{n+1}(x)\le F_n(x),
+$$
+
+且對每個 $`x`$ 都有 $`F_n(x)\to0`$ ，則
+
+$$
+I(F_n)\longrightarrow0.
+$$
 
 ### 主要定理與證明想法
 
-- **格運算與絕對值**：由 `max_mem`、`min_mem` 得到 $f\vee g$、$f\wedge g$ 仍屬於 `L`。又因
-  $$
-  |f|=\max(f,-f),
-  $$
-  可得絕對值也可積。
-- **積分的絕對值估計**：由單調性分別比較 $f$ 與 $|f|$、$-f$ 與 $|f|$，得到
-  $$
-  -I(|f|)\le I(f)\le I(|f|).
-  $$
-- **向量格中的單調收斂定理**：若 $F_n\uparrow f$，令
-  $$
-  G_n=f-F_n.
-  $$
-  則 $G_n$ 逐點遞減至 0，因此 Daniell 條件給出 $I(G_n)\to0$。再由線性
-  $$
-  I(f)-I(F_n)=I(G_n)
-  $$
-  得到 $I(F_n)\to I(f)$。
-- **點估值模型**：`pointEval x₀` 定義 $I(f)=f(x₀)$，對應離散點上的 Dirac 測度。
-- **兩點和模型**：`twoPoint a b` 定義 $I(f)=f(a)+f(b)$，展示有限原子測度的另一個例子。
+- **格運算與絕對值**：由 `max_mem`、`min_mem` 得到 $`f\vee g`$ 、 $`f\wedge g`$ 仍屬於 `L`。又因
+
+$$
+|f|=\max(f,-f),
+$$
+
+可得絕對值也可積。
+- **積分的絕對值估計**：由單調性分別比較 $`f`$ 與 $`|f|`$ 、 $`-f`$ 與 $`|f|`$ ，得到
+
+$$
+-I(|f|)\le I(f)\le I(|f|).
+$$
+
+- **向量格中的單調收斂定理**：若 $`F_n\uparrow f`$ ，令
+
+$$
+G_n=f-F_n.
+$$
+
+則 $`G_n`$ 逐點遞減至 0，因此 Daniell 條件給出 $`I(G_n)\to0`$ 。再由線性
+
+$$
+I(f)-I(F_n)=I(G_n)
+$$
+
+得到 $`I(F_n)\to I(f)`$ 。
+- **點估值模型**：`pointEval x₀` 定義 $`I(f)=f(x₀)`$ ，對應離散點上的 Dirac 測度。
+- **兩點和模型**：`twoPoint a b` 定義 $`I(f)=f(a)+f(b)`$ ，展示有限原子測度的另一個例子。
 
 ### 數學 ↔ 程式對照表
 
@@ -223,32 +251,36 @@ $$
 
 ### 主要定理與證明想法
 
-- **Daniell 積分導出測度**：`measureOfDaniell` 先定義 $\mu(A)=I(\mathbf 1_A)$，再驗證非負性與空集為零。
-- **可數可加性**：令 $B_n=\bigcup_{i<n}A_i$。在 $A_n$ 兩兩不相交時，
-  $$
-  \mathbf 1_{B_{n+1}}=\mathbf 1_{B_n}+\mathbf 1_{A_n},
-  $$
-  所以前 $n$ 項部分和等於 $I(\mathbf 1_{B_n})$。各 $\mathbf 1_{B_n}$ 逐點遞增到 $\mathbf 1_{\bigcup_nA_n}$，遂由 Daniell 單調收斂定理得到可數可加性。
-- **點估值對應 Dirac 測度**：`pointEval x₀` 對指示函數的積分正是 $\mathbf 1_A(x₀)$，即 Dirac 測度的值。
-- **簡單函數積分**：`SimpleFn α` 是有限串列 `List (Rat × Set α)`；`integ` 逐項計算 $c\,\mu(A)$。
-- **限制在集合上的積分**：`integOn E` 計算 $\sum_i c_i\mu(A_i\cap E)$。
-- **分解引理**：把 $E$ 分成 $E\cap A$ 與 $E\setminus A$，利用測度的可加性得到 `integOn_split` 與 `measure_split`。
-- **常數與不等式引理**：若簡單函數在 $E$ 上恆為 $k$，則其在 $E$ 上的積分為 $k\mu(E)$；若逐點至少為 $k$，則積分至少為 $k\mu(E)$。
+- **Daniell 積分導出測度**：`measureOfDaniell` 先定義 $`\mu(A)=I(\mathbf 1_A)`$ ，再驗證非負性與空集為零。
+- **可數可加性**：令 $`B_n=\bigcup_{i<n}A_i`$ 。在 $`A_n`$ 兩兩不相交時，
+
+$$
+\mathbf 1_{B_{n+1}}=\mathbf 1_{B_n}+\mathbf 1_{A_n},
+$$
+
+所以前 $`n`$ 項部分和等於 $`I(\mathbf 1_{B_n})`$ 。各 $`\mathbf 1_{B_n}`$ 逐點遞增到 $`\mathbf 1_{\bigcup_nA_n}`$ ，遂由 Daniell 單調收斂定理得到可數可加性。
+- **點估值對應 Dirac 測度**：`pointEval x₀` 對指示函數的積分正是 $`\mathbf 1_A(x₀)`$ ，即 Dirac 測度的值。
+- **簡單函數積分**：`SimpleFn α` 是有限串列 `List (Rat × Set α)`；`integ` 逐項計算 $`c\,\mu(A)`$ 。
+- **限制在集合上的積分**：`integOn E` 計算 $`\sum_i c_i\mu(A_i\cap E)`$ 。
+- **分解引理**：把 $`E`$ 分成 $`E\cap A`$ 與 $`E\setminus A`$ ，利用測度的可加性得到 `integOn_split` 與 `measure_split`。
+- **常數與不等式引理**：若簡單函數在 $`E`$ 上恆為 $`k`$ ，則其在 $`E`$ 上的積分為 $`k\mu(E)`$ ；若逐點至少為 $`k`$ ，則積分至少為 $`k\mu(E)`$ 。
 - **表示法無關**：若同一函數有兩種串列表示 `s`、`t`，則比較
-  $$
-  u=s+(-1)t.
-  $$
-  此函數逐點為零，故 $u$ 的積分為零；線性隨即推出 `integ s = integ t`。
-- **單調性**：若 $s\le t$，則 $t+(-1)s\ge0$，以非負函數的積分非負推出 `integ s ≤ integ t`。
+
+$$
+u=s+(-1)t.
+$$
+
+此函數逐點為零，故 $`u`$ 的積分為零；線性隨即推出 `integ s = integ t`。
+- **單調性**：若 $`s\le t`$ ，則 $`t+(-1)s\ge0`$ ，以非負函數的積分非負推出 `integ s ≤ integ t`。
 
 ### 數學 ↔ 程式對照表
 
 | 數學概念／定理 | Lean 名稱 | 檔案 |
 |---|---|---|
-| 指示函數 $\mathbf 1_A$ | `MeasureBridge.ind` | `measure/Bridge.lean` |
+| 指示函數 $`\mathbf 1_A`$ | `MeasureBridge.ind` | `measure/Bridge.lean` |
 | 指示函數非負 | `MeasureBridge.ind_nonneg` | `measure/Bridge.lean` |
 | 空集的指示函數 | `MeasureBridge.ind_empty` | `measure/Bridge.lean` |
-| 前 $n$ 個集合的聯集 | `MeasureBridge.finUnion` | `measure/Bridge.lean` |
+| 前 $`n`$ 個集合的聯集 | `MeasureBridge.finUnion` | `measure/Bridge.lean` |
 | 有限聯集仍可測 | `MeasureBridge.finUnion_meas` | `measure/Bridge.lean` |
 | 不相交時的指示函數恆等式 | `MeasureBridge.ind_finUnion_succ` | `measure/Bridge.lean` |
 | Daniell 積分導出的測度 | `MeasureBridge.measureOfDaniell` | `measure/Bridge.lean` |
@@ -257,8 +289,8 @@ $$
 | 簡單函數的逐點值 | `MeasureBridge.eval` | `measure/Bridge.lean` |
 | 所有出現的集合均可測 | `MeasureBridge.AllMeas` | `measure/Bridge.lean` |
 | 簡單函數積分 | `MeasureBridge.integ` | `measure/Bridge.lean` |
-| 集合 $E$ 上的簡單函數積分 | `MeasureBridge.integOn` | `measure/Bridge.lean` |
-| 將 $E$ 分成兩部分的積分公式 | `MeasureBridge.integOn_split` | `measure/Bridge.lean` |
+| 集合 $`E`$ 上的簡單函數積分 | `MeasureBridge.integOn` | `measure/Bridge.lean` |
+| 將 $`E`$ 分成兩部分的積分公式 | `MeasureBridge.integOn_split` | `measure/Bridge.lean` |
 | 集合的測度分解 | `MeasureBridge.measure_split` | `measure/Bridge.lean` |
 | 常數函數的積分引理 | `MeasureBridge.integOn_const` | `measure/Bridge.lean` |
 | 下界函數的積分引理 | `MeasureBridge.integOn_ge` | `measure/Bridge.lean` |
@@ -281,8 +313,8 @@ $$
 
 ## 已知限制
 
-- 原始碼註解明確指出：Lean 核心沒有實數，因此測度與積分值使用 `Rat`，只處理有限測度；目前不能表示 $\infty$ 或使用實數極限。
-- `continuous_from_above` 依賴 $\mu(\Omega)-\mu(A)$，原始碼註解也將其限定為有限測度情形。
+- 原始碼註解明確指出：Lean 核心沒有實數，因此測度與積分值使用 `Rat`，只處理有限測度；目前不能表示 $`\infty`$ 或使用實數極限。
+- `continuous_from_above` 依賴 $`\mu(\Omega)-\mu(A)`$ ，原始碼註解也將其限定為有限測度情形。
 - 可數族一律由 `Nat` 索引；這涵蓋通常的可數和、可數聯集與可數交集，但沒有引入更一般的索引類別。
 - `Bridge.lean` 的「測度 ⇒ 積分」只涵蓋有限表示的簡單函數，尚未建立一般可測函數的積分。
 - Daniell 體系中的 `pointEval` 與 `twoPoint` 是基本模型；原始碼中沒有實作由 Lebesgue 測度構造完整 Daniell 空間的步驟。

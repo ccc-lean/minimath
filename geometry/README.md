@@ -18,10 +18,10 @@ Hilbert 體系的基本資料如下：
 
 - `Plane.P`：點的類型。
 - `Plane.L`：直線的類型。
-- `Plane.Inc A l`：點 $A$ 位於直線 $l$ 上。
-- `Plane.Btw A B C`：$B$ 介於 $A$ 與 $C$ 之間。
-- `Plane.Cong A B C D`：線段 $AB$ 與線段 $CD$ 全等。
-- `Plane.CongA A B C D E F`：角 $\angle ABC$ 與角 $\angle DEF$ 全等。
+- `Plane.Inc A l`：點 $`A`$ 位於直線 $`l`$ 上。
+- `Plane.Btw A B C`： $`B`$ 介於 $`A`$ 與 $`C`$ 之間。
+- `Plane.Cong A B C D`：線段 $`AB`$ 與線段 $`CD`$ 全等。
+- `Plane.CongA A B C D E F`：角 $`\angle ABC`$ 與角 $`\angle DEF`$ 全等。
 
 因此，直線與其關聯關係在此體系中是明確的原始資料，而非從其他關係定義所得。
 
@@ -29,7 +29,7 @@ Hilbert 體系的基本資料如下：
 
 #### 公理 I：關聯公理
 
-- `inc_exists`：任意兩個相異點 $A,B$，都存在一條同時通過兩點的直線。
+- `inc_exists`：任意兩個相異點 $`A,B`$ ，都存在一條同時通過兩點的直線。
 - `inc_unique`：任意兩個相異點至多決定一條直線。
 - `line_has_two`：每條直線至少包含兩個相異點。
 - `exists_noncollinear`：存在三個不在同一條直線上的點。
@@ -38,23 +38,23 @@ Hilbert 體系的基本資料如下：
 
 #### 公理 II：次序與 Pasch 公理
 
-- `bt_symm`：若 $B$ 介於 $A,C$ 之間，則 $B$ 也介於 $C,A$ 之間。
+- `bt_symm`：若 $`B`$ 介於 $`A,C`$ 之間，則 $`B`$ 也介於 $`C,A`$ 之間。
 - `bt_ne_left`、`bt_ne_ends`、`bt_ne_right`：有效的介於關係中，三個點兩兩相異。
 - `bt_not_left`、`bt_not_right`：排除互相矛盾的介於次序。
 - `bt_exists`：任意兩個相異點之間還有第三點。
-- `bt_collinear`：若 $B$ 介於 $A,C$ 之間，則 $A,B,C$ 共線。
-- `pasch`：若 $A,B,C$ 不共線，且直線 $l$ 穿過邊 $AB$ 的內部點 $D$，但不經過三個頂點，則 $l$ 必再與 $AC$ 或 $BC$ 相交。
+- `bt_collinear`：若 $`B`$ 介於 $`A,C`$ 之間，則 $`A,B,C`$ 共線。
+- `pasch`：若 $`A,B,C`$ 不共線，且直線 $`l`$ 穿過邊 $`AB`$ 的內部點 $`D`$ ，但不經過三個頂點，則 $`l`$ 必再與 $`AC`$ 或 $`BC`$ 相交。
 
 其中 `pasch` 是三角形截線形式的 Pasch 公理，也是後續推出許多平面內部幾何性質的核心。
 
 #### 公理 III：全等公理
 
-- `cong_refl`：$AB=AB$。
-- `cong_symm`：若 $AB=CD$，則 $CD=AB$。
-- `cong_trans`：若 $AB=CD$ 且 $CD=EF$，則 $AB=EF$。
+- `cong_refl`： $`AB=AB`$ 。
+- `cong_symm`：若 $`AB=CD`$ ，則 $`CD=AB`$ 。
+- `cong_trans`：若 $`AB=CD`$ 且 $`CD=EF`$ ，則 $`AB=EF`$ 。
 - `cong_swap_left`、`cong_swap_right`：交換端點不改變線段長度。
-- `seg_construct`：可在以 $A'$ 為起點、經過 $C'$ 的射線上截取與 $AB$ 全等的線段 $A'B'$。
-- `seg_add`：若 $B$ 介於 $A,C$ 之間，且 $AB$、$BC$ 分別與 $A'B'$、$B'C'$ 全等，則 $AC=A'C'$。
+- `seg_construct`：可在以 $`A'`$ 為起點、經過 $`C'`$ 的射線上截取與 $`AB`$ 全等的線段 $`A'B'`$ 。
+- `seg_add`：若 $`B`$ 介於 $`A,C`$ 之間，且 $`AB`$ 、 $`BC`$ 分別與 $`A'B'`$ 、 $`B'C'`$ 全等，則 $`AC=A'C'`$ 。
 
 角的全等另以 `CongA` 表示，並有自反、對稱、傳遞及交換角邊等規則。
 
@@ -62,7 +62,7 @@ Hilbert 體系的基本資料如下：
 
 #### 公理 IV：Playfair 平行公理
 
-`playfair` 表示：給定不在直線 $l$ 上的點 $A$，恰有一條通過 $A$ 且不與 $l$ 相交的直線。
+`playfair` 表示：給定不在直線 $`l`$ 上的點 $`A`$ ，恰有一條通過 $`A`$ 且不與 $`l`$ 相交的直線。
 
 這正是現代教材常用的 Playfair 表述：過線外一點有且只有一條平行線。
 
@@ -135,23 +135,23 @@ Tarski 幾何採點與度量關係的公理化路線。本檔採用 Szmielew–T
 Tarski 體系的基本資料只有：
 
 - `Plane.P`：點的類型。
-- `Plane.Bet A B C`：$B$ 介於 $A$ 與 $C$ 之間。
-- `Plane.Cong A B C D`：線段 $AB$ 與線段 $CD$ 全等。
+- `Plane.Bet A B C`： $`B`$ 介於 $`A`$ 與 $`C`$ 之間。
+- `Plane.Cong A B C D`：線段 $`AB`$ 與線段 $`CD`$ 全等。
 
 直線不是獨立的原始對象；共線則定義為三點中至少一點介於其餘兩點之間。這種安排把「點、直線、線段」的傳統直覺拆開，要求幾何結構由較少但更細緻的關係重新建立。
 
 ### 2.2 公理的數學意義
 
-- `cong_pseudo_refl`：$AB=BA$。這是「偽自反性」，一般的 $AB=AB$ 仍須另外推導。
-- `cong_inner_trans`：若 $AB=CD$ 且 $AB=EF$，則 $CD=EF$。
-- `cong_id`：若 $AB$ 與退化線段 $CC$ 全等，則 $A=B$。
-- `seg_construction`：可在射線 $AB$ 上截取線段 $BE$，使 $BE=CD$。
-- `five_segment`：五線段公理。已知 $A\ne B$、兩組介於關係及四組對應線段全等，可推出第五組 $CD=C'D'$。
-- `bet_id`：若 $B$ 介於 $A,A$ 之間，則 $A=B$。
+- `cong_pseudo_refl`： $`AB=BA`$ 。這是「偽自反性」，一般的 $`AB=AB`$ 仍須另外推導。
+- `cong_inner_trans`：若 $`AB=CD`$ 且 $`AB=EF`$ ，則 $`CD=EF`$ 。
+- `cong_id`：若 $`AB`$ 與退化線段 $`CC`$ 全等，則 $`A=B`$ 。
+- `seg_construction`：可在射線 $`AB`$ 上截取線段 $`BE`$ ，使 $`BE=CD`$ 。
+- `five_segment`：五線段公理。已知 $`A\ne B`$ 、兩組介於關係及四組對應線段全等，可推出第五組 $`CD=C'D'`$ 。
+- `bet_id`：若 $`B`$ 介於 $`A,A`$ 之間，則 $`A=B`$ 。
 - `inner_pasch`：內 Pasch 公理，是推導介於關係對稱性及各種傳遞性的主要工具。
 - `lower_dimension`：存在三個點，任何一點都不介於其餘兩點之間，即存在非共線三點。
-- `upper_dimension`：平面性限制；若 $M\ne Q$，且 $A,B,C$ 分別與 $M,Q$ 等距，則 $A,B,C$ 共線。
-- `euclid`：Tarski 形式的歐幾里得平行公理。給定圖中的兩條相反方向射線後，存在 $X,Y$，分別位於 $AB,AC$ 的延長方向上，並使 $T$ 介於 $X,Y$ 之間。
+- `upper_dimension`：平面性限制；若 $`M\ne Q`$ ，且 $`A,B,C`$ 分別與 $`M,Q`$ 等距，則 $`A,B,C`$ 共線。
+- `euclid`：Tarski 形式的歐幾里得平行公理。給定圖中的兩條相反方向射線後，存在 $`X,Y`$ ，分別位於 $`AB,AC`$ 的延長方向上，並使 $`T`$ 介於 $`X,Y`$ 之間。
 
 與 Hilbert 體系相比，這裡沒有獨立的直線、全等角或 `Parallel` 資料。
 
@@ -159,7 +159,7 @@ Tarski 體系的基本資料只有：
 
 - `cong_trivial` 以 `cong_pseudo_refl` 和 `cong_inner_trans` 推出一般的全等自反性。
 - `cong_symm`、`cong_trans`、`cong_swap_left`、`cong_swap_right` 顯示常用的全等對稱與傳遞性都可從精簡公理推出。
-- `cong_diag` 先作線段構造，再用退化線段的同一性推出所有零線段 $AA$ 都等長。
+- `cong_diag` 先作線段構造，再用退化線段的同一性推出所有零線段 $`AA`$ 都等長。
 - `bet_trivial_right` 與 `bet_trivial_left` 建立端點介於關係 `Bet A B B` 與 `Bet A A B`。
 - `bet_symm` 把內 Pasch 公理用於退化介於關係，從而推出介於關係的對稱性。
 - `bet_eq_of_bet` 與 `bet_eq_ends` 用 `bet_id` 排除互不相容的介於次序。
