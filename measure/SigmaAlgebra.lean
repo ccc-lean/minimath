@@ -270,6 +270,122 @@ theorem subadditive {A B : Set α} (hA : S.Meas A) (hB : S.Meas B) :
 
 end Measure
 
+/-! ### 測度的連續性 -/
+
+/-- 平移後的數列有同一極限 -/
+theorem converges_shift {s : Nat → Rat} {L : Rat} (h : Converges s L) :
+    Converges (fun n => s (n + 1)) L := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := h ε hε
+  exact ⟨N, fun n hn => hN (n + 1) (by omega)⟩
+
+/-- 遞增序列的「差分」：D 0 = A 0，D (n+1) = A (n+1) \ A n -/
+def disjointed (A : Nat → Set α) : Nat → Set α
+  | 0 => A 0
+  | n + 1 => diff (A (n + 1)) (A n)
+
+theorem mono_chain {A : Nat → Set α} (hinc : ∀ n, Subset (A n) (A (n + 1))) :
+    ∀ i k, i ≤ k → Subset (A i) (A k) := by
+  intro i k hik
+  induction k with
+  | zero =>
+      have : i = 0 := by omega
+      subst this; exact fun _ h => h
+  | succ k ih =>
+      by_cases h : i = k + 1
+      · subst h; exact fun _ h => h
+      · exact fun x hx => hinc k x (ih (by omega) x hx)
+
+theorem disjointed_sub (A : Nat → Set α) : ∀ n, Subset (disjointed A n) (A n)
+  | 0 => fun _ h => h
+  | _ + 1 => fun _ h => h.1
+
+theorem disjointed_pairwise {A : Nat → Set α} (hinc : ∀ n, Subset (A n) (A (n + 1))) :
+    PairwiseDisjoint (disjointed A) := by
+  -- i < j 時 D j 不含 A (j-1) ⊇ A i ⊇ D i 的點
+  have key : ∀ i j, i < j → Disjoint (disjointed A i) (disjointed A j) := by
+    intro i j hij x ⟨hi, hj⟩
+    match j, hij, hj with
+    | j + 1, hij, hj =>
+        exact hj.2 (mono_chain hinc i j (by omega) x (disjointed_sub A i x hi))
+  intro i j hne x hx
+  rcases Nat.lt_or_gt_of_ne hne with h | h
+  · exact key i j h x hx
+  · exact key j i h x ⟨hx.2, hx.1⟩
+
+theorem iUnion_disjointed {A : Nat → Set α} : iUnion (disjointed A) = iUnion A := by
+  apply set_ext
+  intro x
+  constructor
+  · rintro ⟨n, hn⟩
+    exact ⟨n, disjointed_sub A n x hn⟩
+  · rintro ⟨n, hn⟩
+    induction n with
+    | zero => exact ⟨0, hn⟩
+    | succ n ih =>
+        by_cases h : A n x
+        · exact ih h
+        · exact ⟨n + 1, hn, h⟩
+
+theorem meas_disjointed (S : SigmaAlg α) {A : Nat → Set α} (hA : ∀ n, S.Meas (A n)) :
+    ∀ n, S.Meas (disjointed A n)
+  | 0 => hA 0
+  | n + 1 => S.meas_diff (hA (n + 1)) (hA n)
+
+namespace Measure
+
+variable {S : SigmaAlg α} (m : Measure S)
+
+/-- 下方連續：遞增可測序列的測度收斂到聯集的測度 -/
+theorem continuous_from_below {A : Nat → Set α} (hA : ∀ n, S.Meas (A n))
+    (hinc : ∀ n, Subset (A n) (A (n + 1))) :
+    Converges (fun n => m.μ (A n)) (m.μ (iUnion A)) := by
+  have h := m.countably_additive _ (meas_disjointed S hA) (disjointed_pairwise hinc)
+  rw [iUnion_disjointed] at h
+  have hp : ∀ n, psum (fun i => m.μ (disjointed A i)) (n + 1) = m.μ (A n) := by
+    intro n
+    induction n with
+    | zero => simp [psum, disjointed]; grind
+    | succ n ih =>
+        rw [psum, ih]
+        show m.μ (A n) + m.μ (diff (A (n + 1)) (A n)) = m.μ (A (n + 1))
+        rw [m.measure_diff (hA n) (hA (n + 1)) (hinc n)]
+        grind
+  have h2 := converges_shift h
+  have e : (fun n => psum (fun i => m.μ (disjointed A i)) (n + 1)) = fun n => m.μ (A n) :=
+    funext hp
+  rw [e] at h2
+  exact h2
+
+/-- 上方連續：遞減可測序列的測度收斂到交集的測度（有限測度） -/
+theorem continuous_from_above {A : Nat → Set α} (hA : ∀ n, S.Meas (A n))
+    (hdec : ∀ n, Subset (A (n + 1)) (A n)) :
+    Converges (fun n => m.μ (A n)) (m.μ (iInter A)) := by
+  -- 補集遞增
+  have hc := m.continuous_from_below (A := fun n => compl (A n))
+    (fun n => S.meas_compl _ (hA n)) (fun n x hx h => hx (hdec n x h))
+  have e : iUnion (fun n => compl (A n)) = compl (iInter A) := by
+    apply set_ext
+    intro x
+    constructor
+    · rintro ⟨n, hn⟩ h
+      exact hn (h n)
+    · intro h
+      exact Classical.byContradiction fun hno => h fun n =>
+        Classical.byContradiction fun hn => hno ⟨n, hn⟩
+  rw [e, m.measure_compl (S.meas_iInter A hA)] at hc
+  have e2 : (fun n => m.μ (compl (A n))) = fun n => m.μ univ - m.μ (A n) := by
+    funext n; exact m.measure_compl (hA n)
+  rw [e2] at hc
+  -- μ(A n) = μ univ − (μ univ − μ(A n))
+  have h := CauchyCalculus.converges_sub (CauchyCalculus.converges_const (m.μ univ)) hc
+  have e3 : (fun n => m.μ univ - (m.μ univ - m.μ (A n))) = fun n => m.μ (A n) := by
+    funext n; grind
+  rw [e3, show m.μ univ - (m.μ univ - m.μ (iInter A)) = m.μ (iInter A) by grind] at h
+  exact h
+
+end Measure
+
 /-! ### 模型：Dirac 測度與零測度 -/
 
 open Classical in
@@ -341,5 +457,10 @@ example (A B : Set Nat) :
   (dirac 0).inclusion_exclusion trivial trivial
 example (S : SigmaAlg Nat) (m : Measure S) (A : Set Nat) (hA : S.Meas A) :
     m.μ (compl A) = m.μ univ - m.μ A := m.measure_compl hA
+
+/-- Dirac 測度對遞增序列 {0,…,n} 的下方連續性 -/
+example : Converges (fun n => (dirac (5 : Nat)).μ (fun k => k ≤ n))
+    ((dirac (5 : Nat)).μ (iUnion fun n k => k ≤ n)) :=
+  (dirac 5).continuous_from_below (fun _ => trivial) (fun n _ h => by omega)
 
 end SigmaAlgebra

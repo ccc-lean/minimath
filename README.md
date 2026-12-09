@@ -32,7 +32,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus, Measure)
 ### 測度論 (measure/)
 | 體系 | 檔案 | 說明 |
 |------|------|------|
-| 1. σ-代數與可數可加測度 | `measure/SigmaAlgebra.lean` | 集合優先：σ-代數公理與可數可加的有限測度；證有限可加、單調、補集、容斥、次可加；Dirac 測度模型 |
+| 1. σ-代數與可數可加測度 | `measure/SigmaAlgebra.lean` | 集合優先：σ-代數公理與可數可加的有限測度；證有限可加、單調、補集、容斥、次可加、上／下方連續；Dirac 測度模型 |
 | 2. Daniell 積分 | `measure/Daniell.lean` | 積分優先：向量格上的正線性泛函加 Daniell 連續性；證線性、單調、格運算恆等式、絕對值估計、單調收斂定理 |
 
 ## 體系之間的對照與補充
@@ -50,6 +50,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus, Measure)
 - Higman–Neumann 單一公理只證了「群 ⇒ 公理成立」，反方向（單一公理推出群）未形式化。
 - 幾何兩套體系省略連續性公理（Tarski 的 Dedekind 公理模式、Hilbert 的阿基米德／完備公理）；Hilbert 體系未含角的構造公理 III.4。
 - 微積分建立在有理數 `Rat` 上（Lean 核心沒有實數），因此不談完備性。
+- 測度取值於 `Rat`，只處理有限測度；Daniell 體系未做 Daniell–Stone 擴張（只在 L 內）。
 
 版本歷程見 [doc/roadmap.md](doc/roadmap.md)。
 
