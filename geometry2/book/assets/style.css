@@ -1,0 +1,225 @@
+/* 幾何學的兩種公理系統 — 互動電子書樣式
+   純靜態、無框架；數學由 KaTeX 渲染，圖由 Mermaid 渲染。 */
+
+:root {
+  --ink: #22303c;
+  --muted: #5a6b7a;
+  --paper: #fdfcf8;
+  --accent: #0b6e4f;
+  --accent-soft: #e3f2ec;
+  --accent2: #8a5a00;
+  --accent2-soft: #fdf3dd;
+  --hilight: #fff3b0;
+  --pinned: #ffe08a;
+  --border: #d8d2c4;
+  --code-bg: #1e2a32;
+  --code-ink: #e8f0f2;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.85;
+  font-size: 17px;
+}
+
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+
+/* ---- 版面 ---- */
+.topbar {
+  background: var(--ink);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.topbar .brand { font-weight: 700; letter-spacing: 0.05em; }
+.topbar nav { display: flex; gap: 0.2rem; flex-wrap: wrap; }
+.topbar nav a {
+  color: #cfe3da;
+  text-decoration: none;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.topbar nav a:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 1.2rem 8rem;
+}
+
+h1 { font-size: 2rem; line-height: 1.35; margin: 0.6rem 0 0.4rem; }
+h2 {
+  font-size: 1.5rem;
+  margin: 3rem 0 0.8rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 3px solid var(--accent);
+}
+h3 { font-size: 1.2rem; margin: 2rem 0 0.5rem; color: var(--accent); }
+h4 { font-size: 1.05rem; margin: 1.5rem 0 0.4rem; }
+
+.subtitle { color: var(--muted); font-size: 1.05rem; margin-top: 0; }
+.lead { font-size: 1.1rem; }
+
+/* ---- 提示框 ---- */
+.callout {
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.callout h4 { margin-top: 0; }
+.callout.warn {
+  border-left-color: var(--accent2);
+  background: var(--accent2-soft);
+}
+.callout.honest {
+  border: 2px solid #b3261e;
+  border-left-width: 6px;
+  background: #fdecea;
+}
+.callout.honest h4 { color: #b3261e; }
+.callout.think {
+  border-left-color: #6a4fa3;
+  background: #f1ecfa;
+}
+.callout.think h4 { color: #6a4fa3; }
+
+/* ---- Lean 程式逐行解說 ---- */
+.lean-block { margin: 1rem 0; }
+.lean-block pre {
+  margin: 0;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 0.9rem 0;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.lean-block pre code { font-family: inherit; display: block; }
+.code-line {
+  display: block;
+  white-space: pre;
+  padding: 0 1rem;
+  width: max-content;
+  min-width: 100%;
+  cursor: help;
+  outline: none;
+}
+.code-line:hover, .code-line:focus, .code-line.line-on {
+  background: rgba(255, 224, 138, 0.22);
+  box-shadow: inset 3px 0 0 #d9a400;
+}
+.lean-block figcaption,
+.math-block figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+.math-block {
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+  border-radius: var(--radius);
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+/* 逐行解說浮現框：fixed 定位、pointer-events:none 永遠不搶滑鼠，
+   所以不會蓋住該行造成閃動。位置由 book.js 依該行座標計算。 */
+#line-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  max-width: min(520px, 92vw);
+  background: #fffbe8;
+  color: var(--ink);
+  border: 2px solid #d9a400;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+}
+#line-tip.show { opacity: 1; visibility: visible; }
+
+/* ---- 表格、圖、練習 ---- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--accent-soft); }
+.mermaid { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem; overflow-x: auto; }
+.mermaid svg { max-width: 100%; height: auto; }
+
+details.exercise {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.7rem 1rem;
+  margin: 1rem 0;
+  background: #fff;
+}
+details.exercise summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+}
+details.exercise .answer { margin-top: 0.6rem; }
+
+dl.glossary dt { font-weight: 700; margin-top: 0.8rem; }
+dl.glossary dd { margin-left: 1rem; color: var(--ink); }
+
+.toc { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.4rem; }
+.toc ol { margin: 0.4rem 0; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+code {
+  background: #eef1f3;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+pre code { background: transparent; padding: 0; }
+pre.shell {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+.footnote { font-size: 0.85rem; color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+.kicker { color: var(--accent); font-weight: 700; letter-spacing: 0.1em; font-size: 0.85rem; text-transform: uppercase; }

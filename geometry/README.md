@@ -168,6 +168,10 @@ Tarski 體系的基本資料只有：
 - `seg_construction_unique` 先把兩條等長線段轉換成同一射線上的等距關係，再以五線段公理推出截取點唯一。
 - `bet_inner_trans`、`bet_inner_trans'` 與 `bet_outer_trans`、`bet_outer_trans'` 分別處理介於關係的內、外傳遞性。
 - `bet_trans_left` 與 `bet_trans_right` 合併內、外傳遞情形，形成常用的介於傳遞定理。
+- `seg_sub` 是線段減法（Satz 2.10）：先以 `seg_construction` 在射線上作出差額，再用 `seg_add` 與 `seg_construction_unique` 證明兩個截取點重合。
+- `symmetric_point_construction` 以 `seg_construction` 延長 $`PA`$，得到 $`P`$ 關於 $`A`$ 的對稱點；`symmetric_point_unique` 則由 `seg_construction_unique` 推出對稱點唯一。
+- `bet_cong_eq`（Satz 2.9）與 `col_cong_midpoint` 把「同一射線上等距」與「共線且等距」化為點重合或中點。
+- `Midpoint` 只以 `Bet` 與 `Cong` 定義；`midpoint_symm`、`midpoint_trivial`、`is_midpoint_id` 給出基本退化情形。
 - `lower_dimension'` 與 `upper_dimension'` 把維度公理包裝成較容易使用的定理介面。
 
 ### 2.4 數學 ↔ 程式對照表
@@ -189,6 +193,7 @@ Tarski 體系的基本資料只有：
 | 上維度公理 | `Plane.upper_dimension` | `geometry/Tarski.lean` |
 | 歐幾里得平行公理 | `Plane.euclid` | `geometry/Tarski.lean` |
 | 共線的定義 | `Col` | `geometry/Tarski.lean` |
+| 三角形全等關係 | `Cong_3` | `geometry/Tarski.lean` |
 | 全等自反性 | `cong_refl` | `geometry/Tarski.lean` |
 | 全等對稱性 | `cong_symm` | `geometry/Tarski.lean` |
 | 全等傳遞性 | `cong_trans` | `geometry/Tarski.lean` |
@@ -197,7 +202,24 @@ Tarski 體系的基本資料只有：
 | 介於次序的相容性 | `bet_eq_of_bet` | `geometry/Tarski.lean` |
 | 介於關係推出共線 | `col_of_bet` | `geometry/Tarski.lean` |
 | 線段加法 | `seg_add` | `geometry/Tarski.lean` |
+| 線段減法 | `seg_sub` | `geometry/Tarski.lean` |
 | 射線上定長截取唯一 | `seg_construction_unique` | `geometry/Tarski.lean` |
+| 射線上等距兩點重合 | `bet_cong_eq` | `geometry/Tarski.lean` |
+| 內五線段定理 | `l4_2` | `geometry/Tarski.lean` |
+| 由外邊反推第三邊 | `l4_3` | `geometry/Tarski.lean` |
+| 線段減法（另名） | `l4_3_1` | `geometry/Tarski.lean` |
+| 線段上截取全等點 | `l4_5` | `geometry/Tarski.lean` |
+| 全等保持介於關係 | `l4_6` | `geometry/Tarski.lean` |
+| 全等保持共線性 | `l4_13` | `geometry/Tarski.lean` |
+| 五線段定理的共線推廣 | `l4_16` | `geometry/Tarski.lean` |
+| 共線點等距傳遞 | `l4_17` | `geometry/Tarski.lean` |
+| 等距共線點唯一 | `l4_18` | `geometry/Tarski.lean` |
+| 中點 | `Midpoint` | `geometry/Tarski.lean` |
+| 中點的對稱性 | `midpoint_symm` | `geometry/Tarski.lean` |
+| 退化中點 | `midpoint_trivial` | `geometry/Tarski.lean` |
+| 對稱點存在 | `symmetric_point_construction` | `geometry/Tarski.lean` |
+| 對稱點唯一 | `symmetric_point_unique` | `geometry/Tarski.lean` |
+| 共線等距推出中點 | `col_cong_midpoint` | `geometry/Tarski.lean` |
 | 介於關係的內傳遞性 | `bet_inner_trans` | `geometry/Tarski.lean` |
 | 介於關係的內傳遞性（另一形式） | `bet_inner_trans'` | `geometry/Tarski.lean` |
 | 介於關係的外傳遞性 | `bet_outer_trans` | `geometry/Tarski.lean` |
@@ -244,6 +266,7 @@ Tarski 體系的基本資料只有：
 - 兩套體系都沒有提供具體的 `Plane` 實例；目前內容是公理、定義與由公理推出的定理，不是笛卡兒平面模型。
 - Hilbert 檔列出存在非共線三點的下維度條件，但未見限制全體點只能構成二維的上維度公理；不能僅由本檔列出內容宣稱二維性。
 - Tarski 檔有完整的上、下維度公理，但沒有角全等或獨立的平行關係定義。
+- Tarski 檔尚未證明畢氏定理。目前在 SST 的進度到大約第 4 章的开端（全等與介於的交互）以及第 7 章的對稱點、線段減法、中點基本性質；要走到畢氏定理，還需要第 7 章的一般中點存在性（Satz 8.22）、第 8 章的正交與直角、第 11 章的角度、第 12 章的平行、第 13–14 章的線段算術（幾何乘法與有序體），以及第 15 章的長度與座標。這是一條數千行以上的正式化路線，並非在本檔末端加幾個引理就能完成。
 - 沒有跨體系的正式翻譯層，也沒有連續性或完備性補充檔。
 
 ## 5. 編譯與測試

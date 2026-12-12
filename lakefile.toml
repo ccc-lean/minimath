@@ -4,3 +4,8 @@ defaultTargets = ["Minimath"]
 [[lean_lib]]
 name = "Minimath"
 globs = ["logic.+", "algebra.+", "calculus.+", "geometry.+", "measure.+"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"

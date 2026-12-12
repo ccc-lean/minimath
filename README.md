@@ -39,7 +39,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus, Measure)
 | 體系 | 檔案 | 說明 |
 |------|------|------|
 | 1. Hilbert 公理系統 | `geometry/Hilbert.lean` | 點、直線為原始概念，含關聯、次序（含 Pasch）、線段與角的全等（含 SAS）、平行（Playfair）公理；證平行傳遞、等腰三角形底角相等等 |
-| 2. Tarski 公理系統 | `geometry/Tarski.lean` | 僅「點」為原始概念，以三元介於與四元全等關係公理化（Szmielew–Tarski 版本）；證線段加法、構造唯一性、介於關係的各種傳遞性（Satz 2.11–3.7） |
+| 2. Tarski 公理系統 | `geometry/Tarski.lean` | 僅「點」為原始概念，以三元介於與四元全等關係公理化（Szmielew–Tarski 版本）；證線段加法、減法、構造唯一性、介於關係的各種傳遞性（Satz 2.11–3.7），以及對稱點、中點基本性質與全等／介於的交互引理（Satz 7.8、2.9、4.2–4.18） |
 
 ### 測度論 (measure/)
 
@@ -64,6 +64,7 @@ A Set of Mini Math Framework. (Logic, Algebra, Geometry, Calculus, Measure)
 
 - Higman–Neumann 單一公理只證了「群 ⇒ 公理成立」，反方向（單一公理推出群）未形式化。
 - 幾何兩套體系省略連續性公理（Tarski 的 Dedekind 公理模式、Hilbert 的阿基米德／完備公理）；Hilbert 體系未含角的構造公理 III.4。
+- Tarski 體系尚未證明畢氏定理；需要先完成中點存在性、正交／直角、角度、平行、線段算術與座標（SST 第 7–15 章）。目前進度見 [geometry/README.md](geometry/README.md)。
 - 微積分建立在有理數 `Rat` 上（Lean 核心沒有實數），因此不談完備性。
 - 測度取值於 `Rat`，只處理有限測度；Daniell 體系未做 Daniell–Stone 擴張（只在 L 內）。
 

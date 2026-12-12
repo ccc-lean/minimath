@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幾何學可以有不同的公理系統 — Hilbert 與 Tarski 的畢氏定理</title>
+<meta name="description" content="一本給初學者的互動電子書：同一條畢氏定理，Hilbert 與 Tarski 用完全不同的公理系統證明。Lean 程式每一行都有解說，滑鼠移過去就看得到。">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">幾何學的兩種公理系統</span>
+  <nav>
+    <a href="#ch0">前言</a><a href="#ch1">公理系統</a><a href="#ch2">歐幾里得</a>
+    <a href="#ch3">Hilbert</a><a href="#ch4">Tarski</a><a href="#ch5">對照</a>
+    <a href="#ch6">畢氏定理</a><a href="#ch7">電腦檢查</a><a href="#ch8">動手做</a>
+    <a href="#appendix">附錄</a>
+  </nav>
+</header>
+
+<main>
+<p class="kicker">互動電子書 · 給初學者</p>
+<h1>幾何學可以有不同的公理系統</h1>
+<p class="subtitle">同一條畢氏定理，Hilbert 與 Tarski 各用一套完全不同的規則證明出來。<br>
+本書用 Lean 4 寫成的兩份真實證明，帶你走一遍這兩條路。</p>
+
+<nav class="toc" aria-label="目錄">
+<strong>目錄</strong>
+<ol>
+  <li><a href="#ch0">第 0 章　前言：這本書怎麼讀</a></li>
+  <li><a href="#ch1">第 1 章　什麼是公理系統？</a></li>
+  <li><a href="#ch2">第 2 章　歐幾里得留下的問題</a></li>
+  <li><a href="#ch3">第 3 章　Hilbert 的系統：把幾何寫成五組規則</a></li>
+  <li><a href="#ch4">第 4 章　Tarski 的系統：只用兩個概念</a></li>
+  <li><a href="#ch5">第 5 章　兩套系統對照表</a></li>
+  <li><a href="#ch6">第 6 章　畢氏定理的證明之路</a></li>
+  <li><a href="#ch7">第 7 章　電腦怎麼檢查證明？</a></li>
+  <li><a href="#ch8">第 8 章　自己動手做</a></li>
+  <li><a href="#appendix">附錄　公理清單、詞彙表、檔案說明</a></li>
+</ol>
+</nav>
+
+<!-- ================= 第 0 章 ================= -->
+<section id="ch0">
+<h2>第 0 章　前言：這本書怎麼讀</h2>
+<p class="lead">你學過畢氏定理：直角三角形的兩股平方和等於斜邊平方，$a^2 + b^2 = c^2$。但你有沒有想過一個問題：<strong>這條定理是從哪裡來的？</strong>它不是天上掉下來的，也不是量一量就量出來的。它是從一些「先不用證明的起點」出發，一步一步推出來的。而最有趣的是：<strong>起點可以不只一種。</strong></p>
+<p>這本書講的就是這件事。我們有兩份用電腦證明助手 <a href="https://lean-lang.org/">Lean 4</a> 寫成的完整證明，兩份都證到了畢氏定理，但它們的起點完全不同：</p>
+<ul>
+  <li><strong>Hilbert 版</strong>（<code>hilbert_pythagoras.lean</code>，837 行）：點、直線、介於、線段全等、角全等都是原始概念，公理分成五組，約二十條。</li>
+  <li><strong>Tarski 版</strong>（<code>tarski_pythagoras.lean</code>，965 行）：原始概念只有兩個——「在中間」和「等長」，公理只有十條。</li>
+</ul>
+<p>兩份檔案都真的用 Lean 編譯通過，沒有任何未證明的佔位符（Lean 叫做 <code>sorry</code>，這裡一個都沒有）。</p>
+
+<div class="callout">
+<h4>🖱️ 本書最重要的互動：Lean 程式逐行解說</h4>
+<p>書裡每一塊 Lean 程式，<strong>每一行都有自己的解說</strong>。用法很簡單：</p>
+<ul>
+  <li><strong>滑鼠移到某一行程式上</strong> → 那一行會亮起來，旁邊浮現這一行的解說：這行在說什麼、每個符號是什麼意思、為什麼需要它。</li>
+  <li>一行一行慢慢移過去，就像有人站在旁邊逐行唸給你聽。</li>
+  <li>手機或平板沒有滑鼠：<strong>點一下</strong>那一行，解說就會出現；點別處或按 <code>Esc</code> 收起。</li>
+  <li>也可以用鍵盤 <code>Tab</code> 逐行移動，解說會跟著出現。</li>
+</ul>
+<p>如果你是第一次讀 Lean，不用怕：先看程式下方數學式子的意思，再逐行看 Lean「同一個意思用程式怎麼寫」。反覆對照幾次，Lean 的寫法就會慢慢熟起來。</p>
+</div>
+
+<div class="callout">
+<h4>📖 讀這本書需要什麼？</h4>
+<p>只需要國中程度的幾何：你知道什麼是三角形、直角、平行線就夠了。不需要學過 Lean，不需要會寫程式。每一章都先講直覺和故事，再給形式化的寫法；看不懂程式的地方，先看數學和中文解釋，跳過去也沒關係。</p>
+</div>
+
+<div class="callout think">
+<h4>💭 想一想</h4>
+<p>在開始之前，先想一下：如果今天要你向一個完全不懂幾何的外星人解釋「什麼是直角三角形」，你會從哪一句話開始？你說的第一句話，其實就是你的「公理」。每個人選的起點可能不一樣，但最後都講到同一件事——這就是本書的主題。</p>
+</div>
+</section>
+
+<!-- ================= 第 1 章 ================= -->
+<section id="ch1">
+<h2>第 1 章　什麼是公理系統？</h2>
+
+<h3>1.1 先玩一個遊戲：規則就是一切</h3>
+<p>想像你在教一個朋友玩象棋。你不會先證明「馬走日」，你會直接說：「馬就是這樣走的，這是規則。」朋友接受了這條規則之後，你們才能開始討論「這一步好不好」、「那樣走會不會被將死」。</p>
+<p>數學裡的<strong>公理系統</strong>就是這樣一回事。它由三種東西組成：</p>
+<ul>
+  <li><strong>原始概念</strong>：不定義的詞。就像下棋之前，你得先有「棋子」和「棋盤」這些詞，不先解釋它們是什麼，只說它們怎麼動。</li>
+  <li><strong>公理</strong>：不證明的規則。直接接受它是對的，例如「兩點決定一條直線」。</li>
+  <li><strong>定理</strong>：用公理一步一步推出來的結論。每一句定理都要有完整的推理過程，不能跳步。</li>
+</ul>
+<p>所以一個公理系統就像一場遊戲：<strong>原始概念是棋子，公理是規則，定理是你在這套規則下能走出來的棋局。</strong>換一套規則，就是換一場遊戲——但有趣的是，有時候不同的遊戲，最後會走到同一個終點。</p>
+
+<div class="callout think">
+<h4>💭 想一想</h4>
+<p>「兩點之間，直線最短」這句話，你覺得它是公理，還是定理？在歐幾里得的書裡，它比較像公理；在現代的幾何裡，「距離」本身要先定義好，它才有機會變成定理。同一句話的身分，會隨著你選的公理系統而改變。</p>
+</div>
+
+<h3>1.2 一個超小的例子：三個點的遊戲</h3>
+<p>我們來玩一個只有三個點的小遊戲，體會一下「公理決定一切」是什麼意思。假設世界裡只有三個點 $A$、$B$、$C$，規則只有兩條：</p>
+<ol>
+  <li>任意兩點之間都有一條線。</li>
+  <li>任意兩條線都相交於一個點。</li>
+</ol>
+<p>這個小世界裡，$A$、$B$、$C$ 兩兩連線，會得到一個三角形——這是定理，因為它是用規則推出來的。但如果你把規則 2 改成「有些線永遠不相交」，這個世界就變了，三角形也不一定長同一個樣子。</p>
+<p>幾何學的歷史，基本上就是人類不斷在問：<strong>規則能不能再少一點？能不能再清楚一點？有沒有藏著我們沒說出口的假設？</strong></p>
+
+<h3>1.3 怎麼判斷一套公理系統好不好？</h3>
+<p>數學家通常用三個標準來評價：</p>
+<table>
+<tr><th>標準</th><th>白話解釋</th></tr>
+<tr><td><strong>一致性</strong></td><td>規則之間不會互相打架，推不出「既是又不是」的矛盾。</td></tr>
+<tr><td><strong>完備性</strong></td><td>夠用。想證的真命題，在這套規則裡都證得出來。（幾何在這一點上比算術幸運——算術有哥德爾不完備定理，幾何的 Tarski 系統卻是完備的。）</td></tr>
+<tr><td><strong>獨立性</strong></td><td>沒有多餘的規則。每一條公理都不能由其他公理推出來，否則它就該降級成定理。</td></tr>
+</table>
+<p>本書的兩個主角——Hilbert 和 Tarski——都在追求同一件事：<strong>用最少、最清楚的規則，講清楚整個平面幾何。</strong>只是他們對「最少」和「最清楚」的答案完全不同。</p>
+</section>
+
+<!-- ================= 第 2 章 ================= -->
+<section id="ch2">
+<h2>第 2 章　歐幾里得留下的問題</h2>
+<p>西元前 300 年左右，歐幾里得寫了《幾何原本》（<em>Elements</em>），人類歷史上最有影響力的數學書。它從 5 條公設、5 條公理出發，證了 465 個命題，兩千年來都是幾何的標準答案。</p>
+<p>但 19 世紀的數學家越看越不對勁：歐幾里得的證明裡，藏了很多「沒說出口就用了」的假設。最有名的例子是第一個命題：用兩個圓作正三角形。歐幾里得畫了兩個圓，說它們「交於一點」，但他的公理裡根本沒有任何一條保證「兩個圓一定相交」。他是靠著<strong>看圖</strong>，在腦中補上了這一步。</p>
+<p>還有更基本的問題：歐幾里得從來沒有定義清楚什麼是「在中間」。他說「點在直線上」，但「$B$ 在 $A$ 和 $C$ 之間」到底是什麼意思？如果不講清楚，後面很多證明都會偷偷用到直覺。</p>
+<p>另外就是那條最有名的第五公設——平行公設：「過直線外一點，恰有一條直線與它平行。」兩千年來，數學家一直懷疑它是不是其實可以由其他公設推出來。結果不是：19 世紀初，羅巴切夫斯基和波約發現，把它換掉，幾何學還是自洽的——<strong>非歐幾何</strong>就這樣誕生了。原來平行公設不是「真理」，只是一個「選擇」。</p>
+
+<div class="callout">
+<h4>本章的重點</h4>
+<p>歐幾里得的問題不是他錯了，而是他不夠嚴格：證明裡依賴了圖形直覺和沒寫出來的假設。19 世紀末的數學家決定重寫幾何學——<strong>每一句話都要有出處，每一步推理都要有規則可循。</strong>這場重寫運動的第一個成果，就是 Hilbert 在 1899 年出版的《幾何基礎》（<em>Grundlagen der Geometrie</em>）。</p>
+</div>
+
+<div class="callout think">
+<h4>💭 想一想</h4>
+<p>你畫一個三角形，用尺量三個邊，發現 $3^2 + 4^2 = 5^2$。這樣算是「證明」了畢氏定理嗎？為什麼數學家說不算？（提示：量一個三角形只能說明「這個」三角形，不能說明「所有」直角三角形。）</p>
+</div>
+</section>
+
+
+<!-- ================= 第 3 章 ================= -->
+<section id="ch3">
+<h2>第 3 章　Hilbert 的系統：把幾何寫成五組規則</h2>
+<p>1899 年，德國數學家 David Hilbert 出版《幾何基礎》，把歐幾里得的幾何徹底重寫。他的做法是：<strong>什麼都不靠直覺，全部寫成規則。</strong>點是什麼？不知道，也不需要知道。Hilbert 有一句名言：幾何學裡的「點、直線、平面」，換成「桌子、椅子、啤酒杯」也無所謂——只要它們滿足同樣的規則，推出來的定理就一模一樣。</p>
+
+<h3>3.1 原始概念：六個不定義的詞</h3>
+<p>Hilbert 的系統有六個原始概念。在 Lean 檔案裡，它們是這樣寫的（滑鼠移到每一行上，會浮現那一行的解說）：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解（-- 開頭，Lean 會忽略）：先用人話說清楚下一行在講什麼——B 在 A、C 之間。">-- Between A B C：B 在 A、C 之間</span><span class="code-line" tabindex="0" data-tip="axiom 表示「直接假設存在的東西」：Between 是一個關係，吃進三個點（Point -&gt; Point -&gt; Point），吐出一個命題（Prop），也就是「B 在 A、C 之間」這句話。它不定義、不證明，是 Hilbert 系統的原始概念之一。">axiom Between : Point -&gt; Point -&gt; Point -&gt; Prop</span></code></pre>
+<figcaption>Lean：<code>Between</code> 是一個原始關係，讀作「B 在 A、C 之間」。</figcaption>
+</figure>
+<div class="math-block">
+$\mathrm{Between}(A, B, C)$：點 $B$ 在點 $A$ 與點 $C$ 之間（嚴格的，三點相異）
+</div>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解：SegCong A B C D 的意思是線段 AB 與線段 CD 全等（等長）。注意它吃的是四個點、兩條線段。">-- SegCong A B C D：線段 AB 全等於線段 CD</span><span class="code-line" tabindex="0" data-tip="axiom：SegCong 是原始關係，吃進四個點（A、B、C、D），吐出命題「AB 全等於 CD」。Hilbert 不先定義長度，而是先有「等長」這個關係。">axiom SegCong : Point -&gt; Point -&gt; Point -&gt; Point -&gt; Prop</span><span class="code-line" tabindex="0" data-tip="註解：AngleCong A B C D E F 是角 ABC 全等於角 DEF；中間的字母 B、E 是兩個角的頂點。">-- AngleCong A B C D E F：角 ABC 全等於角 DEF（頂點為 B、E）</span><span class="code-line" tabindex="0" data-tip="axiom AngleCong 吃進六個點（兩個角各三個點），型別太長寫不完，箭頭 -&gt; 在行尾表示「下一行繼續」。">axiom AngleCong : Point -&gt; Point -&gt; Point -&gt;</span><span class="code-line" tabindex="0" data-tip="接上一行：再吃三個點，最後吐出 Prop（命題）——「角 ABC 全等於角 DEF」。所以 AngleCong 也是原始關係，不用定義。">    Point -&gt; Point -&gt; Point -&gt; Prop</span></code></pre>
+<figcaption>Lean：線段全等和角全等都是原始關係。</figcaption>
+</figure>
+<div class="math-block">
+$\overline{AB} \cong \overline{CD}$，$\angle ABC \cong \angle DEF$
+</div>
+
+<p>完整的原始概念清單是：<strong>點</strong>（<code>Point</code>）、<strong>直線</strong>（<code>Line</code>，本身就是一個型別）、<strong>點在直線上</strong>（<code>On</code>）、<strong>介於</strong>（<code>Between</code>）、<strong>線段全等</strong>（<code>SegCong</code>）、<strong>角全等</strong>（<code>AngleCong</code>）。注意：直線在這裡是貨真價實的原始東西，不是定義出來的。</p>
+
+<h3>3.2 五組公理</h3>
+<table>
+<tr><th>組別</th><th>內容</th><th>白話</th></tr>
+<tr><td><strong>I　關聯</strong></td><td>點與直線的關係</td><td>兩點決定一條直線；每條直線至少有兩點。</td></tr>
+<tr><td><strong>II　順序</strong></td><td>介於關係、Pasch 公理</td><td>「在中間」是什麼意思；一條直線穿過三角形會發生什麼事。</td></tr>
+<tr><td><strong>III　全等</strong></td><td>線段與角的搬移、全等</td><td>線段可以搬到別的地方比長短；角也可以搬；<strong>SAS 是這組的公理 III.5</strong>。</td></tr>
+<tr><td><strong>IV　平行</strong></td><td>Playfair 形式</td><td>過直線外一點，恰有一條直線與它平行。</td></tr>
+<tr><td><strong>V　連續</strong></td><td>阿基米德公理、完備性</td><td>線段可以一直疊加超過任何長度；直線沒有「洞」。</td></tr>
+</table>
+<p>五組加起來約二十條公理。其中第 V 組的完備性公理是「二階」的——它談的是「所有點集」，而不只是個別的點。這也是 Hilbert 系統比較「重」的原因之一。</p>
+
+<h3>3.3 直角：角等於它的鄰補角</h3>
+<p>Hilbert 怎麼定義直角？很聰明：把角的一邊延長，得到的「鄰補角」如果跟原來的角全等，那原來的角就是直角。想像你把一根棍子立在地上，左右兩邊的夾角一模一樣，那根棍子就是垂直的。</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解第一行：直角的想法是「角等於它的鄰補角」；做法是取一點 D，讓 B 在 A、D 之間，也就是把 BA 邊往反方向延長。">-- 直角：角 ABC 等於其鄰補角。取 D 使 B 在 A、D 之間，</span><span class="code-line" tabindex="0" data-tip="註解第二行：延長後得到的角 DBC 就是角 ABC 的鄰補角；兩角全等，就表示 BA 邊兩側夾角一樣大，角 ABC 是直角。">-- 則角 DBC 為角 ABC 的鄰補角，兩角全等即為直角。</span><span class="code-line" tabindex="0" data-tip="def 是「定義」：IsRightAngle 吃三個點 A、B、C（B 是頂點），回傳一個命題 Prop；:= 後面是定義的內容（在下一行）。">def IsRightAngle (A B C : Point) : Prop :=</span><span class="code-line" tabindex="0" data-tip="∃ D 表示「存在一點 D」；∧ 是「而且」。整句：存在 D，B 在 A、D 之間，而且角 ABC 全等於鄰補角 DBC——這正是直角的定義。">  ∃ D : Point, Between A B D ∧ AngleCong A B C D B C</span></code></pre>
+<figcaption>Lean：存在一點 D，B 在 A、D 之間，且角 ABC 全等於角 DBC。</figcaption>
+</figure>
+<div class="math-block">
+$\angle ABC$ 是直角 $\iff$ 存在 $D$ 使 $B$ 在 $A$、$D$ 之間，且 $\angle ABC \cong \angle DBC$
+</div>
+
+<h3>3.4 SAS：邊角邊，在這裡是公理</h3>
+<p>國中學過的全等判定「SAS」（兩邊和夾角相等，則三角形全等），在 Hilbert 的系統裡是一條<strong>公理</strong>（III.5），不用證明，直接接受。Lean 檔案裡，它就只是把公理拿來用：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解：SAS（邊角邊全等判定）在 Hilbert 系統裡不用證，它就是公理 III.5。">-- SAS（由 III.5 直接得）</span><span class="code-line" tabindex="0" data-tip="theorem 是「定理」：sas 這個定理談六個點 A、B、C、D、E、F；大括號 { } 表示這六個點是隱含參數，使用時 Lean 會自己推斷，不用手寫。">theorem sas {A B C D E F : Point}</span><span class="code-line" tabindex="0" data-tip="定理的假設一、二：h1 說線段 AB 全等於 DE，h2 說線段 AC 全等於 DF。括號裡是「給假設取名字」，證明時要用 h1、h2 引用它們。">    (h1 : SegCong A B D E) (h2 : SegCong A C D F)</span><span class="code-line" tabindex="0" data-tip="假設三 h3：夾角 BAC 全等於 EDF。冒號後面是結論 TriCong A B C D E F（三角形 ABC 全等於 DEF）；:= 後面是證明（下一行）。">    (h3 : AngleCong B A C E D F) : TriCong A B C D E F :=</span><span class="code-line" tabindex="0" data-tip="證明只有一行：直接套用公理 hilbert_III5_SAS，把六個點和三個假設 h1、h2、h3 餵給它，結論就出來了。">  hilbert_III5_SAS A B C D E F h1 h2 h3</span></code></pre>
+<figcaption>Lean：<code>hilbert_III5_SAS</code> 就是公理 III.5 本身，證明只有一行。</figcaption>
+</figure>
+<div class="math-block">
+若 $\overline{AB} \cong \overline{DE}$、$\overline{AC} \cong \overline{DF}$，且 $\angle BAC \cong \angle EDF$，則 $\triangle ABC \cong \triangle DEF$
+</div>
+
+<p>用 SAS 還可以變出一招漂亮的戲法：<strong>等腰三角形底角相等</strong>。設 $AB = AC$，把三角形 $ABC$ 和它自己「左右顛倒」的版本 $ACB$ 比一比——兩邊對調、夾角是同一個角，SAS 說這兩個三角形全等，所以底角 $\angle ABC$ 等於 $\angle ACB$。同一個三角形跟自己比，這就是 Hilbert 證明的經典巧思。</p>
+
+<div class="callout think">
+<h4>💭 想一想</h4>
+<p>Hilbert 說點、直線換成桌子、椅子、啤酒杯也沒關係。你同意嗎？試著想一想：如果「點」是一張桌子，「直線」是一把椅子，「在直線上」是「桌子靠著椅子」，那麼「兩點決定一直線」會變成什麼意思？這個遊戲的規則還合理嗎？</p>
+</div>
+</section>
+
+<!-- ================= 第 4 章 ================= -->
+<section id="ch4">
+<h2>第 4 章　Tarski 的系統：只用兩個概念</h2>
+<p>如果 Hilbert 的系統像一間設備齊全的廚房，Tarski 的系統就像只帶一把刀上山——但他照樣煮得出滿漢全席。波蘭數學家 Alfred Tarski 在 1959 年左右提出：<strong>幾何學只需要兩個原始概念</strong>，其他東西都可以定義出來。</p>
+
+<h3>4.1 只有兩個原始概念</h3>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解：Bet A B C 是 B 在 A、C 之間，但含端點——Bet A A B（B 貼在 A 上）和 Bet A B B 也都算成立，這是 Tarski 與 Hilbert 最大的小差別。">-- Bet A B C：B 在 A、C 之間（含端點，即 Bet A A B 與 Bet A B B 皆成立）</span><span class="code-line" tabindex="0" data-tip="axiom：Bet 是原始關係，吃三個點、吐出命題。Tarski 只用 Bet 和 Cong 兩個原始概念，就講完整個平面幾何。">axiom Bet : Point -&gt; Point -&gt; Point -&gt; Prop</span></code></pre>
+<figcaption>Lean：<code>Bet</code> 是唯一的順序概念。</figcaption>
+</figure>
+<div class="math-block">
+$\mathrm{Bet}(A, B, C)$：點 $B$ 在點 $A$ 與點 $C$ 之間（端點也算在內）
+</div>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解：Cong A B C D 是線段 AB 與 CD 全等（等距、等長），吃四個點、兩條線段。">-- Cong A B C D：線段 AB 全等（等距）於線段 CD</span><span class="code-line" tabindex="0" data-tip="axiom：Cong 是 Tarski 的第二個原始關係。沒有直線、沒有角、沒有長度數字——只有「在中間」和「等長」，其餘全部定義出來。">axiom Cong : Point -&gt; Point -&gt; Point -&gt; Point -&gt; Prop</span></code></pre>
+<figcaption>Lean：<code>Cong</code> 是唯一的度量概念。</figcaption>
+</figure>
+<div class="math-block">
+$\overline{AB} \cong \overline{CD}$：線段 $AB$ 與線段 $CD$ 等長
+</div>
+
+<p>沒有「直線」這個原始型別——直線是後來定義出來的：三點共線，就是「其中一點在另外兩點之間」。沒有「角」這個原始概念——角全等也是後來定義的：把兩個角的兩邊延長到一樣長，再比第三邊。甚至連「直角」都是定義出來的：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解第一行：Tarski 沒有「角」這個原始概念，所以直角要用 Bet 和 Cong 拼出來：找一點 D 在射線 AB 上（把 AB 延長）。">-- 角 ABC 為直角，若且唯若存在 D，使 D 在射線 AB 上、</span><span class="code-line" tabindex="0" data-tip="註解第二行：讓 B 恰好是 AD 的中點（AB 全等於 BD），而且 C 到 A、D 等距——C 在 AD 的垂直平分線上，於是 CB 垂直於 AB。">-- B 為 AD 的中點（AB 全等於 BD），且 C 到 A、D 等距。</span><span class="code-line" tabindex="0" data-tip="def 定義 IsRightAngle：吃三個點 A、B、C（B 是頂點），回傳命題；:= 後面是定義內容。">def IsRightAngle (A B C : Point) : Prop :=</span><span class="code-line" tabindex="0" data-tip="∃ D 是「存在一點 D」；三個 ∧ 條件：Bet A B D（B 在 A、D 之間）、Cong A B B D（AB 等於 BD，B 是中點）、Cong A C D C（AC 等於 DC，C 到兩端等距）。">  ∃ D : Point, Bet A B D ∧ Cong A B B D ∧ Cong A C D C ∧</span><span class="code-line" tabindex="0" data-tip="再加三個防退化條件：A ≠ B、C ≠ B（點不能重合），¬ Collinear A B C（三點不共線，¬ 是「不」），避免假直角混進來。">    A ≠ B ∧ C ≠ B ∧ ¬ Collinear A B C</span></code></pre>
+<figcaption>Lean：找一點 D，讓 B 是 AD 的中點、且 C 到 A、D 等距——C 就在 AD 的垂直平分線上。</figcaption>
+</figure>
+<div class="math-block">
+$\angle ABC$ 是直角 $\iff$ 存在 $D$ 使 $B$ 為 $AD$ 的中點（$\overline{AB} \cong \overline{BD}$），且 $\overline{AC} \cong \overline{DC}$
+</div>
+
+<h3>4.2 十條公理 T1–T10</h3>
+<table>
+<tr><th>公理</th><th>名字</th><th>白話</th></tr>
+<tr><td>T1</td><td>Bet 的同一性</td><td>如果 $B$ 在 $A$、$B$ 之間，那 $A = B$。（把端點的情況收好。）</td></tr>
+<tr><td>T2</td><td>Cong 的同一性</td><td>如果 $AB$ 等於「零線段」$ZZ$，那 $A = B$。</td></tr>
+<tr><td>T3</td><td>Cong 的傳遞性</td><td>等長可以接力：跟同一條等長的兩條線段，彼此也等長。</td></tr>
+<tr><td>T4</td><td>線段作圖</td><td>可以在一條射線上，量出任意指定的長度。</td></tr>
+<tr><td>T5</td><td>五線段公理</td><td>最重要的公理：如果兩組四點的對應線段都等長，則第五條也等長。SAS 就是從它證出來的。</td></tr>
+<tr><td>T6</td><td>Pasch 公理</td><td>一條直線穿進三角形，必定從另一邊穿出來。</td></tr>
+<tr><td>T7</td><td>維度下界</td><td>存在三個不共線的點——世界至少是二維的。</td></tr>
+<tr><td>T8</td><td>維度上界</td><td>到三個不同點等距的點如果有兩個，那三點共線——世界至多是二維的。</td></tr>
+<tr><td>T9</td><td>Euclid 平行公理</td><td>平行公理的 Tarski 版本（用相交直線表述）。</td></tr>
+<tr><td>T10</td><td>連續性圖式</td><td>一階的連續性：直線沒有洞。（在 Lean 裡寫成關於任意謂詞的公理。）</td></tr>
+</table>
+<p>T7 和 T8 一搭一唱，剛好把世界鎖定在「平面」：T7 說至少有二維，T8 說至多二維。Tarski 的系統是一階的（除了 T10 是圖式），這讓它在邏輯上有很好的性質：Tarski 證明了，歐氏平面幾何是<strong>完備且可判定的</strong>——原則上，任何幾何命題的真假都可以用演算法決定。這是算術做不到的事。</p>
+
+<h3>4.3 「在中間」的兩種講法</h3>
+<p>Hilbert 和 Tarski 對「在中間」有個微妙但重要的差別：</p>
+<pre class="mermaid">
+flowchart TB
+    subgraph H["Hilbert：Between 是嚴格的"]
+        HA((A)) --- HB((B)) --- HC((C))
+    end
+    subgraph T["Tarski：Bet 含端點"]
+        TA((A)) --- TB((B)) --- TC((C))
+        TE1["Bet A A B 也成立"]
+        TE2["Bet A B B 也成立"]
+    end
+</pre>
+<p>Hilbert 的 <code>Between A B C</code> 要求三點相異，$B$ 真的在中間。Tarski 的 <code>Bet A B C</code> 則把端點也算進去：<code>Bet A A B</code> 和 <code>Bet A B B</code> 都成立。這個差別看起來小，但在證明裡到處都要留意——讀 Tarski 的檔案時，看到 <code>Bet</code> 要記得它可能是「退化」的端點情況。</p>
+
+<h3>4.4 SAS：從公理降級成定理</h3>
+<p>最能顯示兩套系統差別的，就是 SAS。在 Hilbert 那裡它是公理；在 Tarski 這裡，它是<strong>定理</strong>，由五線段公理 T5 證出來：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="theorem sas：同一個 SAS 定理，六個點用大括號 { } 寫成隱含參數。注意這次是 Tarski 版，SAS 不是公理，要證出來。">theorem sas {A B C D E F : Point}</span><span class="code-line" tabindex="0" data-tip="假設 h1：AB 全等於 DE；h2：AC 全等於 DF。跟 Hilbert 版的假設長得一樣，只是 SegCong 換成 Cong。">    (h1 : Cong A B D E) (h2 : Cong A C D F)</span><span class="code-line" tabindex="0" data-tip="假設 h3：夾角 BAC 全等於 EDF；結論 TriCong（三邊對應全等）。:= by 表示「接下來用 tactic（證明指令）一步步證」，不像 Hilbert 版一行套公理。">    (h3 : AngleCong B A C E D F) : TriCong A B C D E F := by</span><span class="code-line" tabindex="0" data-tip="obtain 是「拆開假設」：角全等 AngleCong 的定義裡藏著見證點 B&#x27;、C&#x27;（在兩邊上、長度對齊另一角的兩邊），這行把 B&#x27;、C&#x27; 和它們的性質 hBet1、hBet2、hCong1、hCong2、hCong3 一次拆出來。⟨ ⟩ 是打包/拆包的括號。">  obtain ⟨B&#x27;, C&#x27;, hBet1, hBet2, hCong1, hCong2, hCong3⟩ := h3</span><span class="code-line" tabindex="0" data-tip="have 是「先證一個中間事實」：宣稱見證點 B&#x27; 其實就是 B 本人（B&#x27; = B），證明在下一行。">  have hBeq : B&#x27; = B :=</span><span class="code-line" tabindex="0" data-tip="用線段作圖唯一性 seg_construction_unique_ax：B&#x27; 在 A、B 的射線上（hBet1），AB&#x27; 全等於 DE（hCong1），AB 也全等於 DE（h1）——同一射線上量出同樣長度的點只能有一個，所以 B&#x27; = B。">    seg_construction_unique_ax A B B&#x27; D E hBet1 hCong1 h1</span><span class="code-line" tabindex="0" data-tip="同理宣稱另一個見證點 C&#x27; 就是 C 本人，證明在下一行。">  have hCeq : C&#x27; = C :=</span><span class="code-line" tabindex="0" data-tip="作圖唯一性再用一次：C&#x27; 在 A、C 射線上（hBet2）、AC&#x27; 全等於 DF（hCong2）、AC 也全等於 DF（h2），所以 C&#x27; = C。">    seg_construction_unique_ax A C C&#x27; D F hBet2 hCong2 h2</span><span class="code-line" tabindex="0" data-tip="subst B&#x27;：既然 B&#x27; = B，就把證明裡所有的 B&#x27; 都換成 B，見證點消失、回到原本的三角形。">  subst B&#x27;</span><span class="code-line" tabindex="0" data-tip="subst C&#x27;：同樣把所有 C&#x27; 換成 C。現在 hCong3 變成「BC 全等於 EF」，正是缺的第三邊。">  subst C&#x27;</span><span class="code-line" tabindex="0" data-tip="refine 是「先搭結論的骨架」：TriCong 需要三邊全等，這裡填入 h1（AB=DE）和 hCong3（BC=EF），?_ 留一個洞給下一行補（CA 全等於 FD）。">  refine ⟨h1, hCong3, ?_⟩</span><span class="code-line" tabindex="0" data-tip="exact 是「正好用這條補完」：cong_reverse_ax 把 h2 的 AC 全等於 DF 兩邊反向，得到 CA 全等於 FD，補上最後一個洞，SAS 證完。">  exact cong_reverse_ax A C D F h2</span></code></pre>
+<figcaption>Lean：角全等的定義會給出見證點 B′、C′，再用線段作圖唯一性證明它們就是 B、C。</figcaption>
+</figure>
+<div class="math-block">
+若 $\overline{AB} \cong \overline{DE}$、$\overline{AC} \cong \overline{DF}$，且 $\angle BAC \cong \angle EDF$，則 $\triangle ABC \cong \triangle DEF$ ——這次是證出來的，不是假設的
+</div>
+
+<p>證明的大意是：角全等在 Tarski 的定義裡，會給你兩個「見證點」B′、C′（分別在兩條邊上，長度剛好等於另一角的兩邊）。接著用線段作圖的唯一性證明 B′ 其實就是 B、C′ 就是 C，於是見證裡的第三邊全等就變成了 $BC \cong EF$，再加上已知的兩邊，就是三邊全等。五線段公理 T5 就躲在「作圖唯一性」的背後。</p>
+
+<div class="callout think">
+<h4>💭 想一想</h4>
+<p>Tarski 只用兩個概念就講完了整個平面幾何，那為什麼 Hilbert 要用六個？想想看：概念越少，定義和證明會變長還是變短？如果你是寫教科書的人，你會選哪一套教初學者？為什麼？</p>
+</div>
+</section>
+
+
+<!-- ================= 第 5 章 ================= -->
+<section id="ch5">
+<h2>第 5 章　兩套系統對照表</h2>
+<p>把兩套系統並排看，最能感覺到「同一個幾何，不同的起點」是什麼意思：</p>
+
+<pre class="mermaid">
+flowchart LR
+    subgraph H["Hilbert 系統"]
+        HP["原始概念：點、直線、Between、SegCong、AngleCong"]
+        HA["公理 I–V（約二十條）"]
+        HT["SAS 是公理 III.5"]
+    end
+    subgraph T["Tarski 系統"]
+        TP["原始概念：Bet、Cong"]
+        TA["公理 T1–T10"]
+        TT["SAS 是定理，由 T5 證出"]
+    end
+    HP --> HA --> HT
+    TP --> TA --> TT
+    HT --> PY["畢氏定理 a² + b² = c²"]
+    TT --> PY
+</pre>
+
+<table>
+<tr><th>項目</th><th>Hilbert（1899）</th><th>Tarski（1959）</th></tr>
+<tr><td>原始概念</td><td>6 個：點、直線、On、Between、SegCong、AngleCong</td><td>2 個：Bet、Cong</td></tr>
+<tr><td>公理數量</td><td>五組 I–V，約二十條</td><td>十條 T1–T10</td></tr>
+<tr><td>直線</td><td>原始型別 <code>Line</code></td><td>定義：共線點的集合</td></tr>
+<tr><td>角</td><td>角全等是原始概念</td><td>由 Bet + Cong 定義</td></tr>
+<tr><td>直角</td><td>角等於其鄰補角</td><td>B 為 AD 中點且 C 到 A、D 等距</td></tr>
+<tr><td>介於</td><td>嚴格的，三點相異</td><td>含端點</td></tr>
+<tr><td>SAS 的地位</td><td>公理 III.5</td><td>定理（由 T5 證出）</td></tr>
+<tr><td>平行公理</td><td>Playfair 形式（恰有一條平行線）</td><td>Euclid 形式 T9（相交直線表述）</td></tr>
+<tr><td>連續性</td><td>阿基米德 + 二階完備性公理</td><td>一階連續性圖式 T10</td></tr>
+<tr><td>邏輯強度</td><td>含二階公理</td><td>基本上是一階的；完備且可判定</td></tr>
+<tr><td>Lean 檔案</td><td><code>hilbert_pythagoras.lean</code>，837 行</td><td><code>tarski_pythagoras.lean</code>，965 行</td></tr>
+<tr><td>畢氏定理的公理依賴</td><td>20 項（含 8 個輔助公理）</td><td>19 項（含 10 個輔助公理）</td></tr>
+</table>
+
+<p>注意最後兩行：Tarski 的原始概念比較少，但 Lean 檔案反而比較長（965 行 vs 837 行），輔助公理也比較多（10 個 vs 8 個）。這正是「起點越少，路越長」的寫照——很多在 Hilbert 那裡是現成工具的東西，在 Tarski 這裡都要從頭定義、從頭證明。</p>
+<p>但「比較長」不代表「比較差」。Tarski 的系統因為基本上是一階的，邏輯性質更好；Hilbert 的系統因為工具齊全，讀起來更接近傳統幾何課本。兩套系統證的是同一條畢氏定理，終點一樣，風景不同。</p>
+
+<div class="callout">
+<h4>一個常見的誤會</h4>
+<p>「公理越少就越好」不一定對。公理少，系統優雅，但證明會變長、變難讀；公理多，證明變短，但你要相信的起點也變多。數學家在兩者之間取捨，沒有唯一的正確答案——這也是為什麼兩套系統都值得留下來。</p>
+</div>
+</section>
+
+<!-- ================= 第 6 章 ================= -->
+<section id="ch6">
+<h2>第 6 章　畢氏定理的證明之路</h2>
+<p>兩份檔案證畢氏定理的路線是<strong>同一條</strong>：從直角頂點向斜邊作高，利用相似三角形得到兩個關係式，再用一點代數收尾。這條路線在歐幾里得的《幾何原本》第六卷裡就有了，兩千多年來沒變過。</p>
+
+<pre class="mermaid">
+flowchart TD
+    A["直角三角形 ABC，直角在 C"] --> B["作斜邊 AB 上的高，垂足 D"]
+    B --> C["D 把斜邊分成 p = AD、q = DB，p + q = c"]
+    C --> D["小三角形 ACD 與 ABC 相似，得 b² = c·p"]
+    C --> E["小三角形 BCD 與 BAC 相似，得 a² = c·q"]
+    D --> F["代數核心 pythag_algebra"]
+    E --> F
+    F --> G["a² + b² = c²"]
+</pre>
+
+<h3>6.1 第一步：作高，垂足 D 在哪裡？</h3>
+<p>設直角三角形 $ABC$，直角在 $C$，斜邊是 $AB$。從 $C$ 向 $AB$ 作垂線，垂足是 $D$。直覺上 $D$ 應該落在線段 $AB$ 的「裡面」，而不是外面——但「直覺上」不夠，證明裡需要一條明確的保證：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="axiom altitude_foot_ax：這是一條輔助公理（先借來用的事實，名字以 _ax 結尾）。∀ A B C 表示「對任意三個點 A、B、C 都成立」。">axiom altitude_foot_ax : ∀ A B C : Point,</span><span class="code-line" tabindex="0" data-tip="兩個前提，用 -&gt;（蘊含）連接：如果角 ACB 是直角（直角在 C）、而且 A ≠ B，那麼……結論在下一行。">  IsRightAngle A C B -&gt; A ≠ B -&gt;</span><span class="code-line" tabindex="0" data-tip="結論：存在垂足 D，D 在 A、B 之間（Between A D B），而且角 ADC、角 BDC 都是直角——CD 是斜邊上的高。這一步為什麼是公理？因為檔案裡還沒有「角的大小比較」工具，證不出垂足一定落在斜邊之內。">  ∃ D : Point, Between A D B ∧ IsRightAngle A D C ∧ IsRightAngle B D C</span></code></pre>
+<figcaption>Lean（Hilbert 版；Tarski 版把 <code>Between</code> 換成 <code>Bet</code>）：存在一點 D，在 A、B 之間，且 AD、BD 都與 CD 垂直。</figcaption>
+</figure>
+<div class="math-block">
+存在垂足 $D$，$D$ 在線段 $AB$ 之間，且 $\angle ADC = \angle BDC = 90°$
+</div>
+
+<p>這一步在兩份檔案裡都是<strong>輔助公理</strong>（<code>altitude_foot_ax</code>）。為什麼？因為要真正證出「垂足落在斜邊之內」，需要垂線存在、還需要比較角的大小來說明 $D$ 不會跑到外面去，而這份檔案裡沒有「角的大小比較」這個工具。第 7 章會再談這件事。</p>
+
+<h3>6.2 第二步：相似三角形給出兩個關係式</h3>
+<p>高 $CD$ 把大三角形切成兩個小三角形：$\triangle ACD$ 和 $\triangle BCD$。它們都和原來的 $\triangle ABC$ 相似（共用一個角、都有一個直角，用 AA 相似）。相似代表「對應邊成比例」，寫出來就是：</p>
+<ul>
+<li>$\triangle ACD \sim \triangle ABC$：$\dfrac{b}{c} = \dfrac{p}{b}$，也就是 $b^2 = c \cdot p$（其中 $b = |AC|$、$p = |AD|$）。</li>
+<li>$\triangle BCD \sim \triangle BAC$：$\dfrac{a}{c} = \dfrac{q}{a}$，也就是 $a^2 = c \cdot q$（其中 $a = |CB|$、$q = |DB|$）。</li>
+</ul>
+<p>而 $D$ 在 $AB$ 之間，所以 $p + q = c$。三個關係式到齊了，剩下的就是代數。</p>
+
+<div class="callout think">
+<h4>💭 動手算一個例子：3–4–5 三角形</h4>
+<p>取 $a = 3$、$b = 4$、$c = 5$。相似關係說 $p = b^2 / c = 16/5 = 3.2$，$q = a^2 / c = 9/5 = 1.8$。檢查：$p + q = 3.2 + 1.8 = 5 = c$ ✓。再檢查：$a^2 + b^2 = 9 + 16 = 25 = c^2$ ✓。垂足 $D$ 把 5 公分的斜邊切成 3.2 和 1.8 兩段——你可以在紙上畫畫看，是不是這樣。</p>
+</div>
+
+<h3>6.3 第三步：代數核心，一行就收尾</h3>
+<p>最後的代數步驟簡單到讓人意外。已知 $p + q = c$、$a^2 = c \cdot q$、$b^2 = c \cdot p$，求 $a^2 + b^2 = c^2$。做法：$a^2 + b^2 = cq + cp = c(q + p) = c \cdot c = c^2$。在 Lean 裡，這就是 §0 的 <code>pythag_algebra</code>：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="註解第一行：代數核心的已知條件——p + q = c（垂足把斜邊切成 p、q 兩段），sq a = c * q、sq b = c * p（相似三角形給的關係，sq 是平方）。">-- 畢氏定理的代數核心：若 p + q = c、sq a = c * q、sq b = c * p，</span><span class="code-line" tabindex="0" data-tip="註解第二行：要證的結論是 sq a + sq b = sq c，也就是 a² + b² = c²。">-- 則 sq a + sq b = sq c。</span><span class="code-line" tabindex="0" data-tip="theorem pythag_algebra：五個數 a、b、c、p、q 都在抽象有序體 F 裡（不一定是實數）；假設 hpq 是 p + q = c。">theorem pythag_algebra (a b c p q : F) (hpq : p + q = c)</span><span class="code-line" tabindex="0" data-tip="假設 ha：sq a = c * q；hb：sq b = c * p。冒號後面接結論（下一行）。">    (ha : sq a = c * q) (hb : sq b = c * p) :</span><span class="code-line" tabindex="0" data-tip="結論 sq a + sq b = sq c；:= by 表示接下來用 tactic 證明，這裡用 calc 等式鏈一步步算。">    sq a + sq b = sq c := by</span><span class="code-line" tabindex="0" data-tip="calc 第一行：從 sq a + sq b 出發，用 rw [ha, hb] 把 sq a、sq b 分別換成 c * q、c * p（rw 是「改寫」）。">  calc sq a + sq b = c * q + c * p := by rw [ha, hb]</span><span class="code-line" tabindex="0" data-tip="下劃線 _ 代表上一行的結果；這步把 c * q + c * p 提出公因數 c，變成 c * (q + p)，理由是分配律 fleft_distrib 的反向（.symm 是把等式左右對調）。">    _ = c * (q + p) := (fleft_distrib c q p).symm</span><span class="code-line" tabindex="0" data-tip="再用 rw 改寫：fadd_comm 把 q + p 換成 p + q，hpq 再把 p + q 換成 c，得到 c * c。">    _ = c * c := by rw [fadd_comm q p, hpq]</span><span class="code-line" tabindex="0" data-tip="最後 c * c 就是 sq c 的定義本身，rfl 表示「兩邊定義上相同，不證自明」，等式鏈完成，畢氏定理的代數部分收尾。">    _ = sq c := rfl</span></code></pre>
+<figcaption>Lean：<code>calc</code> 是一步一步的等式鏈，每一步都寫出理由。</figcaption>
+</figure>
+<div class="math-block">
+已知 $p + q = c$、$a^2 = c \cdot q$、$b^2 = c \cdot p$，則 $$a^2 + b^2 = cq + cp = c(q+p) = c \cdot c = c^2$$
+</div>
+
+<p>注意這裡的 $F$：兩份檔案都先用一個「抽象有序體」$F$ 來講線段長度的代數——加法、乘法、大小關係都有公理規範，但 $F$ 不一定是實數。這樣做的好處是，代數部分和幾何部分分得乾乾淨淨：幾何負責生出 $a^2 = cq$ 這類關係，代數負責把它們加起來。</p>
+
+<h3>6.4 終點：兩份檔案的主定理</h3>
+<p>把三步合起來，就是主定理。Hilbert 版：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="theorem pythagoras：主定理。給三個點 A、B、C，假設 hRight 說角 ACB 是直角（直角在 C，中間的字母是頂點）。">theorem pythagoras (A B C : Point) (hRight : IsRightAngle A C B)</span><span class="code-line" tabindex="0" data-tip="假設 hAB：A ≠ B，斜邊的兩端不能是同一點。冒號後面是結論（下一行）；這裡沒有 :=，表示這只是陳述，完整證明在檔案裡後面。">    (hAB : A ≠ B) :</span><span class="code-line" tabindex="0" data-tip="結論：sq (SegLen C B) + sq (SegLen A C) = sq (SegLen A B)。SegLen C B 是線段 CB 的長度 a，SegLen A C 是 b，SegLen A B 是斜邊 c——就是 a² + b² = c²。">    sq (SegLen C B) + sq (SegLen A C) = sq (SegLen A B)</span></code></pre>
+<figcaption>Lean：直角在 C，$A \ne B$；結論是兩股長度的平方和等於斜邊長度的平方。</figcaption>
+</figure>
+<div class="math-block">
+設 $\angle C = 90°$，$a = |CB|$、$b = |AC|$、$c = |AB|$，則 $$a^2 + b^2 = c^2$$
+</div>
+
+<p>Tarski 版的主定理，陳述一模一樣，只是名字不同：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="theorem tarski_pythagoras：Tarski 版主定理，陳述和 Hilbert 版一模一樣；假設 hRight 是角 ACB 為直角——但這裡的 IsRightAngle 背後是 Tarski 的定義（中點加等距）。">theorem tarski_pythagoras (A B C : Point) (hRight : IsRightAngle A C B)</span><span class="code-line" tabindex="0" data-tip="假設 hAB：A ≠ B，斜邊兩端相異。冒號後接結論；完整證明在檔案後面。">    (hAB : A ≠ B) :</span><span class="code-line" tabindex="0" data-tip="結論同樣是 sq (SegLen C B) + sq (SegLen A C) = sq (SegLen A B)，即 a² + b² = c²。同一個終點，起點的公理清單完全不同。">    sq (SegLen C B) + sq (SegLen A C) = sq (SegLen A B)</span></code></pre>
+<figcaption>Lean：同樣的陳述。連 <code>IsRightAngle</code> 這個名字都一樣，但背後的定義不同（第 3、4 章）。</figcaption>
+</figure>
+<div class="math-block">
+設 $\angle C = 90°$，$a = |CB|$、$b = |AC|$、$c = |AB|$，則 $$a^2 + b^2 = c^2$$
+</div>
+
+<p>同一個結論，兩種寫法都通向它。唯一的差別在於：中間每一步「憑什麼這樣做」的答案，來自不同的公理清單。這就是公理系統的意義——<strong>定理是終點，公理是起點，而起點可以不只一種。</strong></p>
+</section>
+
+
+<!-- ================= 第 7 章 ================= -->
+<section id="ch7">
+<h2>第 7 章　電腦怎麼檢查證明？</h2>
+<p>人類寫證明，常常跳步、靠直覺、用「顯然」帶過。Lean 4 是一位完全不講人情的檢查員：每一步都要寫出用了哪條規則，寫不出來就不給過。兩份檔案都是這樣被檢查過的——在 Lean 4.36.0、只用核心函式庫（沒有 Mathlib）、沒有任何 <code>import</code> 的情況下，編譯成功，零錯誤。</p>
+
+<h3>7.1 什麼是「長度」？先說好再開始</h3>
+<p>在證明畢氏定理之前，要先有「線段的長度」這個概念。兩份檔案的做法是：引進一個函數 <code>SegLen</code>，把每條線段對應到抽象有序體 $F$ 裡的一個數，再用公理規定它該有的性質：</p>
+
+<figure class="lean-block">
+<pre><code><span class="code-line" tabindex="0" data-tip="axiom SegLen：直接假設有一個函數 SegLen，吃兩個點、吐出有序體 F 裡的一個數——這就是「線段的長度」。它是借來的原始函數，不是定義出來的。">axiom SegLen : Point -&gt; Point -&gt; F</span><span class="code-line" tabindex="0" data-tip="註解：下一條公理把「長度」和「全等」綁在一起。">-- 長度相等若且唯若線段全等</span><span class="code-line" tabindex="0" data-tip="axiom segLen_cong_ax：對任意四個點 A、B、C、D（∀ 是「對所有」），下一行的等價關係成立。">axiom segLen_cong_ax : ∀ A B C D : Point,</span><span class="code-line" tabindex="0" data-tip="↔ 是「若且唯若」：線段 AB 全等於 CD，當且僅當它們的長度 SegLen A B 等於 SegLen C D。全等和等長從此互通。">  SegCong A B C D ↔ SegLen A B = SegLen C D</span><span class="code-line" tabindex="0" data-tip="註解：下一條公理講「介於時長度相加」，就是 p + q = c 背後的那條規則。">-- 介於時長度相加</span><span class="code-line" tabindex="0" data-tip="axiom segLen_add_ax：對任意三點 A、B、C，如果 B 在 A、C 之間（Between A B C，-&gt; 是蘊含），那麼……結論在下一行。">axiom segLen_add_ax : ∀ A B C : Point, Between A B C -&gt;</span><span class="code-line" tabindex="0" data-tip="結論：SegLen A C = SegLen A B + SegLen B C，整段長度等於兩小段長度之和。垂足切斜邊時 p + q = c 用的就是它。">  SegLen A C = SegLen A B + SegLen B C</span></code></pre>
+<figcaption>Lean：<code>SegLen</code> 是直接引進的函數；它與全等的關係、介於時的加法，都是公理。</figcaption>
+</figure>
+<div class="math-block">
+$|AB| = |CD| \iff \overline{AB} \cong \overline{CD}$；若 $B$ 在 $A$、$C$ 之間，則 $|AC| = |AB| + |BC|$
+</div>
+
+<p>這裡有個關鍵的誠實之處：<code>SegLen</code> 是<strong>直接假設存在</strong>的函數，而不是從全等關係「定義」出來的。真正的 Hilbert 幾何裡，長度應該從線段全等的等價類出發，慢慢建立加法和度量——那是一大套工程，這兩份檔案沒有做，而是把長度的基本性質寫成公理先借來用。</p>
+
+<h3>7.2 <code>#print axioms</code>：證明到底用了什麼？</h3>
+<p>Lean 有一個很棒的功能：檔案最後一行 <code>#print axioms pythagoras</code>，會列出這個定理的證明「實際上依賴了哪些公理」。這就像一份成分表，讓你看清楚證明的底細。</p>
+<p>Hilbert 版的成分表（20 項）：</p>
+<pre class="shell">Hilbert 'pythagoras' depends on axioms:
+[AngleCong, Between, F, Point, SegCong, SegLen,
+ aa_aux_ax, altitude_foot_ax, angle_ray_ax, angle_swap_ax,
+ fadd, fadd_comm, fleft_distrib, fmul,
+ hilbert_III2_ang_trans, hilbert_II_between_symm,
+ right_angles_congr_ax, segCong_swap_ax,
+ segLen_add_ax, segLen_cong_ax]</pre>
+<p>Tarski 版的成分表（19 項）：</p>
+<pre class="shell">Tarski 'tarski_pythagoras' depends on axioms:
+[Bet, Cong, F, Point, SegLen,
+ aa_aux_ax, altitude_foot_ax, angleCong_trans_ax,
+ angle_ray_ax, angle_swap_ax, bet_symm_ax, cong_swap_ax,
+ fadd, fadd_comm, fleft_distrib, fmul,
+ right_angles_congr_ax, segLen_add_ax, segLen_cong_ax]</pre>
+<p>兩張表裡都沒有 <code>sorryAx</code>——也就是說，沒有任何一步是「假裝證完」的。每一條出現在表裡的東西，都是明確寫出來的公理。</p>
+
+<div class="callout honest">
+<h4>⚠️ 誠實說明：這兩份證明都不是「純」Hilbert 或「純」Tarski</h4>
+<p>這是本書最重要的誠實聲明，請仔細讀：</p>
+<ul>
+<li>兩份檔案各有一份<strong>擴充版</strong>（v2，Hilbert 版多了 11 個真正證出來的定理，Tarski 版多了 12 個），但擴充之後，上面兩張公理清單<strong>一個項目都沒有減少</strong>——和第一版逐字相同。</li>
+<li>清單裡以 <code>_ax</code> 結尾的，就是<strong>輔助公理</strong>：Hilbert 版有 8 個（<code>aa_aux_ax</code>、<code>altitude_foot_ax</code>、<code>angle_ray_ax</code>、<code>angle_swap_ax</code>、<code>right_angles_congr_ax</code>、<code>segCong_swap_ax</code>、<code>segLen_add_ax</code>、<code>segLen_cong_ax</code>），Tarski 版有 10 個（再加上 <code>angleCong_trans_ax</code>、<code>bet_symm_ax</code>、<code>cong_swap_ax</code>）。</li>
+<li>它們留下來的原因是檔案裡還缺幾套工具：<strong>線段加法的完整發展</strong>、<strong>角搬移的唯一性</strong>、<strong>完備性／圓與圓相交</strong>、<strong>角的大小比較</strong>，以及把 <code>SegLen</code> 從原始函數重建成「由全等類定義的長度」。</li>
+<li>所以正確的說法是：這是「<strong>以 Hilbert／Tarski 公理為主，加上明確標示的輔助公理</strong>」的證明。不要對外說它是純 Hilbert 或純 Tarski 證明——那會誤導讀者。</li>
+<li>但這不是失敗：輔助公理全部攤在陽光下，每一條都知道自己為什麼在那裡，也知道要補什麼工具才能拿掉它。這正是形式化證明比紙筆證明誠實的地方。</li>
+</ul>
+</div>
+
+<h3>7.3 擴充版真的多做了什麼？</h3>
+<p>既然公理清單沒變，擴充版是不是白做了？不是。擴充版真正證出來的東西包括：</p>
+<ul>
+<li><strong>Hilbert 版（11 個新定理）</strong>：共線關係的對稱性、三角形全等的對稱與遞移、比例與相似的對稱性，以及一條真正的 Hilbert 公理 II.2（線段延長）。</li>
+<li><strong>Tarski 版（12 個新定理）</strong>：其中兩個只用 Tarski 公理本身證出來，完全沒用到輔助公理——<code>cong_aa_bb</code>（用 T2、T4 證出 $AA \cong BB$）和 <code>cong_cb_of_seg_add</code>（只用 T2、T4、T5 的五線段一步）。這兩條是「線段加法」這套大工程的開頭。</li>
+</ul>
+<p>換句話說，擴充版把地基往前推了一段，也把「還缺什麼」診斷得更精確了。要真的縮短清單，下一步就是：做完線段加法與全等關係的整組發展、補上角搬移唯一性、補上完備性／圓交圓、補上角的大小比較、重建線段算術——每一項本身都是一份不小的工作。</p>
+
+<details class="exercise">
+<summary>練習 7.1：看成分表，回答問題</summary>
+<div class="answer">
+<p>看上面 Hilbert 版的成分表，回答：</p>
+<ol>
+<li>表裡有 <code>sorryAx</code> 嗎？沒有代表什麼？</li>
+<li><code>segLen_add_ax</code> 在表裡，代表畢氏定理的證明用到了「介於時長度相加」。在第 6 章的哪一步用到它？（提示：$p + q = c$ 那一步。）</li>
+<li>為什麼 <code>aa_aux_ax</code>（AA 相似的比例部分）會出現在表裡？（提示：第 6.2 步的相似三角形。）</li>
+</ol>
+<p><strong>答案：</strong>（1）沒有，代表沒有任何未證明的佔位符。（2）由垂足 $D$ 在 $A$、$B$ 之間，得到 $|AD| + |DB| = |AB|$，即 $p + q = c$。（3）因為兩個小三角形與大三角形相似，是用 AA 相似證的，而 AA 相似的比例部分在檔案裡是輔助公理。</p>
+</div>
+</details>
+</section>
+
+<!-- ================= 第 8 章 ================= -->
+<section id="ch8">
+<h2>第 8 章　自己動手做</h2>
+<p>讀到這裡，你已經知道兩套系統在講什麼。最好的下一步，就是自己把檔案跑起來，親眼看到 Lean 說「通過」。</p>
+
+<h3>8.1 怎麼跑這兩個檔案</h3>
+<p>你需要 Lean 4.36.0（透過 <code>elan</code> 安裝，見 <a href="https://lean-lang.org/lean4/doc/quickstart.html">Lean 官方快速入門</a>）。檔案不需要任何 <code>import</code>，也不需要 Mathlib，單一檔案就能編譯：</p>
+<pre class="shell">export PATH="$HOME/.elan/bin:$PATH"
+lean hilbert_pythagoras.lean
+lean tarski_pythagoras.lean</pre>
+<p>兩個指令都應該安靜地結束、不印錯誤。檔案的最後一行是 <code>#print axioms</code>，執行時會印出第 7 章那兩張成分表，你可以自己對照看看。</p>
+<p>小提醒：檔案很大（837 行和 965 行），第一次編譯可能要等幾十秒，這是正常的。</p>
+
+<h3>8.2 練習：改一點東西，看看會發生什麼事</h3>
+<details class="exercise">
+<summary>練習 8.1：把直角換個位置</summary>
+<div class="answer">
+<p>主定理假設直角在 $C$（<code>IsRightAngle A C B</code>）。試著想：如果直角在 $A$，結論的式子會變成什麼？（提示：斜邊會變成 $BC$，式子變成 $\text{sq}\,|AB| + \text{sq}\,|AC| = \text{sq}\,|BC|$。）你不需要真的改檔案——光是想清楚「哪個是斜邊」，就代表你讀懂了定理的陳述。</p>
+</div>
+</details>
+
+<details class="exercise">
+<summary>練習 8.2：找一個輔助公理，說出它為什麼在那裡</summary>
+<div class="answer">
+<p>任選一個輔助公理，例如 <code>right_angles_congr_ax</code>（所有直角皆全等）。想一想：如果沒有它，證明會在哪一步卡住？（提示：第 6.2 步需要兩個小三角形「都有直角」才能用 AA 相似；如果直角不一定全等，AA 就用不下去。）</p>
+</div>
+</details>
+
+<details class="exercise">
+<summary>練習 8.3：用 3–4–5 驗算相似關係</summary>
+<div class="answer">
+<p>直角三角形 $a = 6$、$b = 8$、$c = 10$（3–4–5 的兩倍）。垂足把斜邊切成 $p = b^2/c = 64/10 = 6.4$、$q = a^2/c = 36/10 = 3.6$。檢查：$p + q = 10 = c$ ✓；$a^2 + b^2 = 36 + 64 = 100 = c^2$ ✓。規律：$p$ 和 $q$ 永遠是 $b^2/c$ 和 $a^2/c$。</p>
+</div>
+</details>
+
+<details class="exercise">
+<summary>練習 8.4：Hilbert 和 Tarski，哪一套的 SAS 比較「便宜」？</summary>
+<div class="answer">
+<p>「便宜」的意思是：用的假設比較少。Hilbert 的 SAS 是公理，用一次就付一次「相信公理」的代價；Tarski 的 SAS 是定理，代價已經付在 T5 和作圖唯一性裡了。沒有絕對的贏家——Hilbert 付在起點，Tarski 付在路上的證明長度。這正是第 5 章對照表想說的事。</p>
+</div>
+</details>
+
+<h3>8.3 如果想繼續往下走</h3>
+<ul>
+<li>想把輔助公理變少：先做「線段加法」的完整發展（從 T4、T5 出發），再補角搬移唯一性。</li>
+<li>想讀真正的 Hilbert：找《幾何基礎》的英譯本，對照本書第 3 章的五組公理。</li>
+<li>想讀真正的 Tarski：找 Schwabhäuser、Szmielew、Tarski 的 <em>Metamathematische Methoden in der Geometrie</em>，或 Tarski 1959 年的論文。</li>
+<li>想學 Lean：從 Lean 官方的 <em>Theorem Proving in Lean 4</em> 開始，寫一個自己的小證明。</li>
+</ul>
+</section>
+
+<!-- ================= 附錄 ================= -->
+<section id="appendix">
+<h2>附錄</h2>
+
+<h3>附錄 A　公理清單（主定理實際依賴的）</h3>
+<p><strong>Hilbert 版</strong>（20 項）：原始概念與場公理——<code>AngleCong</code>、<code>Between</code>、<code>F</code>、<code>Point</code>、<code>SegCong</code>、<code>SegLen</code>、<code>fadd</code>、<code>fadd_comm</code>、<code>fleft_distrib</code>、<code>fmul</code>；真正的 Hilbert 公理——<code>hilbert_III2_ang_trans</code>、<code>hilbert_II_between_symm</code>；輔助公理（8 個）——<code>aa_aux_ax</code>、<code>altitude_foot_ax</code>、<code>angle_ray_ax</code>、<code>angle_swap_ax</code>、<code>right_angles_congr_ax</code>、<code>segCong_swap_ax</code>、<code>segLen_add_ax</code>、<code>segLen_cong_ax</code>。</p>
+<p><strong>Tarski 版</strong>（19 項）：原始概念與場公理——<code>Bet</code>、<code>Cong</code>、<code>F</code>、<code>Point</code>、<code>SegLen</code>、<code>fadd</code>、<code>fadd_comm</code>、<code>fleft_distrib</code>、<code>fmul</code>；輔助公理（10 個）——<code>aa_aux_ax</code>、<code>altitude_foot_ax</code>、<code>angleCong_trans_ax</code>、<code>angle_ray_ax</code>、<code>angle_swap_ax</code>、<code>bet_symm_ax</code>、<code>cong_swap_ax</code>、<code>right_angles_congr_ax</code>、<code>segLen_add_ax</code>、<code>segLen_cong_ax</code>。（T1–T10 本身是 Tarski 公理，不列在這張「輔助」清單裡——它們是起點，不是借來的工具。）</p>
+<p class="footnote">註：兩張清單由各檔案最後一行的 <code>#print axioms</code> 實際印出，不是手寫的。清單裡的 <code>F</code>、<code>fadd</code> 等是 §0 抽象有序體的場公理。</p>
+
+<h3>附錄 B　詞彙表</h3>
+<dl class="glossary">
+<dt>公理（axiom）</dt><dd>不證明的起點規則，直接接受。</dd>
+<dt>定理（theorem）</dt><dd>用公理一步一步推出來的結論。</dd>
+<dt>原始概念（primitive notion）</dt><dd>不定義的詞，只由公理規範它怎麼用，例如 Hilbert 的點、直線。</dd>
+<dt>全等（congruent）</dt><dd>形狀和大小完全一樣，可以互相重合。線段全等就是等長；角全等就是角度相等。</dd>
+<dt>介於（betweenness）</dt><dd>「B 在 A、C 之間」這個關係。Hilbert 的是嚴格的，Tarski 的含端點。</dd>
+<dt>共線（collinear）</dt><dd>三點在同一條直線上。</dd>
+<dt>SAS（邊角邊）</dt><dd>兩邊和夾角對應相等，則兩三角形全等。Hilbert 的公理，Tarski 的定理。</dd>
+<dt>AA 相似</dt><dd>兩個角對應相等，則兩三角形相似（對應邊成比例）。</dd>
+<dt>垂足（foot of altitude）</dt><dd>從一點向直線作垂線，垂線與直線的交點。</dd>
+<dt>連續性（continuity）</dt><dd>直線沒有洞、可以一直量下去的性質。Hilbert 用阿基米德與完備性公理，Tarski 用連續性圖式 T10。</dd>
+<dt>輔助公理（auxiliary axiom）</dt><dd>本書兩份檔案裡，為了把過長的證明步驟先封裝起來、明確標示的公理。它們不是 Hilbert 或 Tarski 原本的公理，未來可以用更多工具把它們變成定理。</dd>
+<dt>Lean / sorry / sorryAx</dt><dd>Lean 是電腦證明助手；<code>sorry</code> 是「先跳過證明」的佔位符，<code>sorryAx</code> 是它留下的公理。本書兩份檔案完全沒有 <code>sorry</code>。</dd>
+</dl>
+
+<h3>附錄 C　檔案說明</h3>
+<table>
+<tr><th>檔案</th><th>內容</th><th>規模</th></tr>
+<tr><td><code>hilbert_pythagoras.lean</code></td><td>Hilbert 系統到畢氏定理（擴充版 v2：11 個新證出的定理）</td><td>837 行，Lean 4.36.0，核心函式庫，無 sorry</td></tr>
+<tr><td><code>tarski_pythagoras.lean</code></td><td>Tarski 系統到畢氏定理（擴充版 v2：12 個新證出的定理）</td><td>965 行，Lean 4.36.0，核心函式庫，無 sorry</td></tr>
+<tr><td><code>book/index.html</code></td><td>就是你正在讀的這本書（本檔案）</td><td>靜態 HTML，可直接上 GitHub Pages</td></tr>
+</table>
+<p>本書的 Lean 程式碼片段全部取自上述兩個檔案的實際內容（定義、定理陳述與證明），沒有為了好看而改寫或編造。程式碼每一行的解說是為初學者寫的白話說明；數學式是這些程式碼的對照翻譯。</p>
+
+<hr>
+<p class="footnote">《幾何學可以有不同的公理系統》——以 Hilbert 與 Tarski 的 Lean 4 形式化為本的互動電子書。數學式以 KaTeX 渲染，圖表以 Mermaid 渲染。內容以繁體中文寫成，給初學者。書中程式碼片段取自 <code>hilbert_pythagoras.lean</code> 與 <code>tarski_pythagoras.lean</code>（擴充版 v2）。</p>
+</section>
+</main>
+
+<!-- 逐行解說浮現框 -->
+<div id="line-tip" role="tooltip" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

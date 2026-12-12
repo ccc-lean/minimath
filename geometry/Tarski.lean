@@ -240,6 +240,272 @@ theorem bet_trans_right (G : Plane) {A B C D : G.P}
   · rw [hBC]; exact h2
   · exact bet_outer_trans' G h1 hBCD hBC
 
+/-! ### 中點與全等的退化情形（Satz 2.9、7.8） -/
+
+/-- 零線段全等於 AB 時，A = B。 -/
+theorem cong_eq_zero_left (G : Plane) {A B C : G.P}
+    (h : G.Cong A A B C) : B = C :=
+  G.cong_id B C A (cong_symm G h)
+
+/-- M 是線段 AB 的中點。 -/
+def Midpoint (G : Plane) (M A B : G.P) : Prop :=
+  G.Bet A M B ∧ G.Cong M A M B
+
+theorem midpoint_symm (G : Plane) {M A B : G.P}
+    (h : Midpoint G M A B) : Midpoint G M B A :=
+  ⟨bet_symm G h.1, cong_symm G h.2⟩
+
+theorem midpoint_trivial (G : Plane) (A : G.P) : Midpoint G A A A :=
+  ⟨bet_trivial_left G A A, cong_diag G A A⟩
+
+theorem midpoint_eq_of_eq_right (G : Plane) {M A : G.P}
+    (h : Midpoint G M A A) : M = A :=
+  (G.bet_id A M h.1).symm
+
+theorem is_midpoint_id (G : Plane) {A B : G.P}
+    (h : Midpoint G A A B) : A = B :=
+  G.cong_id A B A (cong_symm G h.2)
+
+/-- Satz 7.8：任一點 P 關於 A 的對稱點存在，即延長 PA 使 A 成為中點。 -/
+theorem symmetric_point_construction (G : Plane) (P A : G.P) :
+    ∃ P' : G.P, Midpoint G A P P' := by
+  obtain ⟨E, hBet, hCong⟩ := G.seg_construction P A P A
+  refine ⟨E, hBet, ?_⟩
+  have h1 : G.Cong A E A P := cong_swap_right G hCong
+  exact cong_symm G h1
+
+/-- 對稱點唯一。 -/
+theorem symmetric_point_unique (G : Plane) {P A P1 P2 : G.P}
+    (h1 : Midpoint G P A P1) (h2 : Midpoint G P A P2) : P1 = P2 := by
+  by_cases hAP : A = P
+  · rw [hAP] at h1 h2
+    have e1 : P = P1 := cong_eq_zero_left G h1.2
+    have e2 : P = P2 := cong_eq_zero_left G h2.2
+    exact e1.symm.trans e2
+  · have hPP : G.Cong P P1 P P2 :=
+      cong_trans G (cong_symm G h1.2) h2.2
+    exact seg_construction_unique G hAP h1.1 (cong_refl G P P1) h2.1 (cong_symm G hPP)
+
+/-- Satz 2.9：在射線上等距的兩點重合。 -/
+theorem bet_cong_eq (G : Plane) {A B C : G.P}
+    (hBet : G.Bet A B C) (hCong : G.Cong A B A C) : B = C := by
+  by_cases hAB : A = B
+  · rw [hAB] at hCong
+    exact cong_eq_zero_left G hCong
+  · obtain ⟨Q, hQmid⟩ := symmetric_point_construction G B A
+    have hQne : Q ≠ A := by
+      intro hQA
+      rw [hQA] at hQmid
+      exact hAB (G.cong_id A B A hQmid.2)
+    have hQAB : G.Bet Q A B := bet_symm G hQmid.1
+    have hQAC : G.Bet Q A C := bet_outer_trans' G hQAB hBet hAB
+    exact seg_construction_unique G hQne hQAB (cong_refl G A B) hQAC
+      (cong_symm G hCong)
+
+/-- Satz 2.10：線段減法。若 A-B-C、A'-B'-C'、AB = A'B'、AC = A'C'，則 BC = B'C'。 -/
+theorem seg_sub (G : Plane) {A B C A' B' C' : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet A' B' C')
+    (hAB : G.Cong A B A' B') (hAC : G.Cong A C A' C') :
+    G.Cong B C B' C' := by
+  by_cases hABeq : A = B
+  · rw [hABeq] at hAB
+    have hA'B' : A' = B' := G.cong_id A' B' B (cong_symm G hAB)
+    rw [hA'B'] at hAC
+    rw [hABeq] at hAC
+    exact hAC
+  · by_cases hBC : B = C
+    · subst hBC
+      have hB'C' : B' = C' :=
+        bet_cong_eq G h2 (cong_trans G (cong_symm G hAB) hAC)
+      subst hB'C'
+      exact cong_diag G B B'
+    · obtain ⟨E, hE1, hE2⟩ := G.seg_construction A B B' C'
+      have hAE : G.Cong A E A' C' := seg_add G hE1 h2 hAB hE2
+      obtain ⟨Q, hQmid⟩ := symmetric_point_construction G B A
+      have hQne : Q ≠ A := by
+        intro hQA
+        rw [hQA] at hQmid
+        exact hABeq (G.cong_id A B A hQmid.2)
+      have hQAB : G.Bet Q A B := bet_symm G hQmid.1
+      have hQAC : G.Bet Q A C := bet_outer_trans' G hQAB h1 hABeq
+      have hQAE : G.Bet Q A E := bet_outer_trans' G hQAB hE1 hABeq
+      have hACE : G.Cong A C A E := cong_trans G hAC (cong_symm G hAE)
+      have hCE : C = E :=
+        seg_construction_unique G hQne hQAC hACE hQAE (cong_refl G A E)
+      rw [hCE]
+      exact hE2
+
+/-- 若 M 在 AB 上且 MA = MB，則 A = B 或 M 是 AB 的中點。 -/
+theorem col_cong_midpoint (G : Plane) {A M B : G.P}
+    (hCol : Col G A M B) (hCong : G.Cong M A M B) :
+    A = B ∨ Midpoint G M A B := by
+  rcases hCol with h | h | h
+  · exact Or.inr ⟨h, hCong⟩
+  · exact Or.inl (bet_cong_eq G h (cong_symm G hCong)).symm
+  · exact Or.inl (bet_cong_eq G (bet_symm G h) hCong)
+
+
+/-! ### 全等與介於的交互（Satz 4.x） -/
+
+/-- 三點的全等關係：兩個三角形的三邊分別全等。 -/
+def Cong_3 (G : Plane) (A B C A' B' C' : G.P) : Prop :=
+  G.Cong A B A' B' ∧ G.Cong A C A' C' ∧ G.Cong B C B' C'
+
+/-- 在 A 的反方向延長射線，得到與 A 相異的點。 -/
+theorem point_construction_different (G : Plane) {A C : G.P} (hAC : A ≠ C) :
+    ∃ E : G.P, G.Bet A C E ∧ C ≠ E := by
+  obtain ⟨E, hBet, hCong⟩ := G.seg_construction A C A C
+  refine ⟨E, hBet, ?_⟩
+  intro hCE
+  subst hCE
+  exact hAC (cong_eq_zero_left G hCong)
+
+/-- Satz 4.2：內五線段定理。 -/
+theorem l4_2 (G : Plane) {A B C D A' B' C' D' : G.P}
+    (hABC : G.Bet A B C) (hABC' : G.Bet A' B' C')
+    (hAC : G.Cong A C A' C') (hBC : G.Cong B C B' C')
+    (hAD : G.Cong A D A' D') (hCD : G.Cong C D C' D') :
+    G.Cong B D B' D' := by
+  by_cases hACeq : A = C
+  · rw [← hACeq] at hABC hAC
+    have hAB : A = B := G.bet_id A B hABC
+    have hA'C' : A' = C' := cong_eq_zero_left G hAC
+    have h' : G.Bet A' B' A' := by
+      rw [← hA'C'] at hABC'
+      exact hABC'
+    have hA'B' : A' = B' := G.bet_id A' B' h'
+    rw [hAB, hA'B'] at hAD
+    exact hAD
+  · obtain ⟨E, hACE, hCEne⟩ := point_construction_different G hACeq
+    obtain ⟨E', hE'1, hE'2⟩ := G.seg_construction A' C' C E
+    have hED : G.Cong E D E' D' :=
+      G.five_segment A C E D A' C' E' D' hACeq hACE hE'1 hAC
+        (cong_symm G hE'2) hAD hCD
+    exact G.five_segment E C B D E' C' B' D'
+      (fun h => hCEne h.symm)
+      (bet_inner_trans G (bet_symm G hACE) (bet_symm G hABC))
+      (bet_inner_trans G (bet_symm G hE'1) (bet_symm G hABC'))
+      (cong_swap_both G (cong_symm G hE'2))
+      (cong_swap_both G hBC) hED hCD
+
+/-- Satz 4.3：由外邊與一邊反推第三邊。 -/
+theorem l4_3 (G : Plane) {A B C A' B' C' : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet A' B' C')
+    (hAC : G.Cong A C A' C') (hBC : G.Cong B C B' C') :
+    G.Cong A B A' B' := by
+  have h := l4_2 G h1 h2 hAC hBC (cong_diag G A A') (cong_swap_both G hAC)
+  exact cong_swap_both G h
+
+/-- Satz 4.5：在給定線段上截取與已知線段全等的點。 -/
+theorem l4_5 (G : Plane) {A B C A' C' : G.P}
+    (hABC : G.Bet A B C) (hAC : G.Cong A C A' C') :
+    ∃ B' : G.P, G.Bet A' B' C' ∧ Cong_3 G A B C A' B' C' := by
+  by_cases hACeq : A = C
+  · rw [← hACeq] at hABC hAC
+    have hAB : A = B := G.bet_id A B hABC
+    have hA'C' : A' = C' := cong_eq_zero_left G hAC
+    subst hAB
+    subst hACeq
+    subst hA'C'
+    exact ⟨A', bet_trivial_left G A' A',
+      ⟨cong_diag G A A', cong_diag G A A', cong_diag G A A'⟩⟩
+  · have hA'C' : A' ≠ C' := by
+      intro h
+      rw [h] at hAC
+      exact hACeq (G.cong_id A C C' hAC)
+    obtain ⟨D', hD'1, hD'2⟩ :=
+      point_construction_different G (fun h => hA'C' h.symm)
+    obtain ⟨B', hD'B', hA'B'⟩ := G.seg_construction D' A' A B
+    obtain ⟨C'', hD'C'', hB'C''⟩ := G.seg_construction D' B' B C
+    have hABC'' : G.Bet A' B' C'' := bet_inner_trans' G hD'B' hD'C''
+    have hD'AC' : G.Bet D' A' C' := bet_symm G hD'1
+    have hD'AC'' : G.Bet D' A' C'' := bet_trans_right G hD'B' hD'C''
+    have hA'C'' : G.Cong A' C'' A C :=
+      seg_add G hABC'' hABC hA'B' hB'C''
+    have hA'C''eq : G.Cong A' C'' A' C' :=
+      cong_trans G hA'C'' hAC
+    have hC'C'' : C' = C'' :=
+      seg_construction_unique G (fun h => hD'2 h.symm) hD'AC'
+        (cong_refl G A' C') hD'AC'' hA'C''eq
+    refine ⟨B', ?_, ?_⟩
+    · rw [hC'C'']
+      exact hABC''
+    · refine ⟨cong_symm G hA'B', hAC, ?_⟩
+      rw [hC'C'']
+      exact cong_symm G hB'C''
+
+/-- Satz 4.6：全等三角形保持介於關係。 -/
+theorem l4_6 (G : Plane) {A B C A' B' C' : G.P}
+    (hABC : G.Bet A B C) (h3 : Cong_3 G A B C A' B' C') :
+    G.Bet A' B' C' := by
+  rcases h3 with ⟨hAB, hAC, hBC⟩
+  obtain ⟨B'', hBet'', h3''⟩ := l4_5 G hABC hAC
+  rcases h3'' with ⟨hAB'', hAC'', hBC''⟩
+  have hx : B'' = B' :=
+    cong_eq_zero_left G
+      (l4_2 G hBet'' hBet'' (cong_refl G A' C') (cong_refl G B'' C')
+        (cong_trans G (cong_symm G hAB'') hAB)
+        (cong_swap_both G (cong_trans G (cong_symm G hBC'') hBC)))
+  rwa [hx] at hBet''
+
+
+/-- Satz 4.3 的另一定義形式，即線段減法。 -/
+theorem l4_3_1 (G : Plane) {A B C A' B' C' : G.P}
+    (h1 : G.Bet A B C) (h2 : G.Bet A' B' C')
+    (hAB : G.Cong A B A' B') (hAC : G.Cong A C A' C') :
+    G.Cong B C B' C' :=
+  seg_sub G h1 h2 hAB hAC
+
+/-- 全等三點關係的循環置換。 -/
+theorem cong_3_cyclic (G : Plane) {A B C A' B' C' : G.P}
+    (h : Cong_3 G A B C A' B' C') : Cong_3 G B C A B' C' A' := by
+  rcases h with ⟨hAB, hAC, hBC⟩
+  exact ⟨hBC, cong_swap_both G hAB, cong_swap_both G hAC⟩
+
+/-- Satz 4.13：全等保持共線性。 -/
+theorem l4_13 (G : Plane) {A B C A' B' C' : G.P}
+    (hCol : Col G A B C) (h3 : Cong_3 G A B C A' B' C') :
+    Col G A' B' C' := by
+  rcases hCol with h | h | h
+  · exact Or.inl (l4_6 G h h3)
+  · exact Or.inr (Or.inl (l4_6 G h (cong_3_cyclic G h3)))
+  · exact Or.inr (Or.inr (l4_6 G h (cong_3_cyclic G (cong_3_cyclic G h3))))
+
+/-- Satz 4.16：五線段定理的共線推廣。 -/
+theorem l4_16 (G : Plane) {A B C D A' B' C' D' : G.P}
+    (hAB : A ≠ B) (hCol : Col G A B C)
+    (h3 : Cong_3 G A B C A' B' C')
+    (hAD : G.Cong A D A' D') (hBD : G.Cong B D B' D') :
+    G.Cong C D C' D' := by
+  rcases h3 with ⟨hABc, hAC, hBC⟩
+  rcases hCol with h | h | h
+  · exact G.five_segment A B C D A' B' C' D' hAB h
+      (l4_6 G h ⟨hABc, hAC, hBC⟩) hABc hBC hAD hBD
+  · have hBCA : Cong_3 G B C A B' C' A' :=
+      ⟨hBC, cong_swap_both G hABc, cong_swap_both G hAC⟩
+    exact l4_2 G h (l4_6 G h hBCA)
+      (cong_swap_both G hABc) (cong_swap_both G hAC) hBD hAD
+  · have hCAB : Cong_3 G C A B C' A' B' :=
+      ⟨cong_swap_both G hAC, cong_swap_both G hBC, hABc⟩
+    have hB'AC' : G.Bet B' A' C' := bet_symm G (l4_6 G h hCAB)
+    exact G.five_segment B A C D B' A' C' D' (fun h => hAB h.symm)
+      (bet_symm G h) hB'AC' (cong_swap_both G hABc) hAC hBD hAD
+
+/-- Satz 4.17：共線點到兩定點等距的傳遞性。 -/
+theorem l4_17 (G : Plane) {A B C P Q : G.P}
+    (hAB : A ≠ B) (hCol : Col G A B C)
+    (hAP : G.Cong A P A Q) (hBP : G.Cong B P B Q) :
+    G.Cong C P C Q :=
+  l4_16 G hAB hCol ⟨cong_refl G A B, cong_refl G A C, cong_refl G B C⟩ hAP hBP
+
+/-- Satz 4.18：到線段兩端等距的共線點唯一。 -/
+theorem l4_18 (G : Plane) {A B C C' : G.P}
+    (hAB : A ≠ B) (hCol : Col G A B C)
+    (hAC : G.Cong A C A C') (hBC : G.Cong B C B C') :
+    C = C' :=
+  cong_eq_zero_left G (l4_17 G hAB hCol hAC hBC)
+
+
 /-! ### 測試 -/
 
 example (G : Plane) (A B : G.P) : G.Bet A A B := bet_trivial_left G A B
@@ -253,5 +519,38 @@ example (G : Plane) (A B C D : G.P) (h1 : G.Bet A B D) (h2 : G.Bet B C D) : G.Be
   bet_trans_left G h1 h2
 example (G : Plane) (A B C D : G.P) (h1 : G.Bet A B C) (h2 : G.Bet A C D) : G.Bet A B D :=
   bet_trans_right G h1 h2
+
+example (G : Plane) (A B C A' B' C' : G.P) (h1 : G.Bet A B C) (h2 : G.Bet A' B' C')
+    (h3 : G.Cong A B A' B') (h4 : G.Cong A C A' C') : G.Cong B C B' C' :=
+  seg_sub G h1 h2 h3 h4
+example (G : Plane) (A B C : G.P) (h1 : G.Bet A B C) (h2 : G.Cong A B A C) : B = C :=
+  bet_cong_eq G h1 h2
+example (G : Plane) (P A : G.P) : ∃ P' : G.P, Midpoint G A P P' :=
+  symmetric_point_construction G P A
+example (G : Plane) (A M B : G.P) (h1 : Col G A M B) (h2 : G.Cong M A M B) :
+    A = B ∨ Midpoint G M A B :=
+  col_cong_midpoint G h1 h2
+example (G : Plane) (A B C D A' B' C' D' : G.P)
+    (h1 : G.Bet A B C) (h2 : G.Bet A' B' C')
+    (h3 : G.Cong A C A' C') (h4 : G.Cong B C B' C')
+    (h5 : G.Cong A D A' D') (h6 : G.Cong C D C' D') :
+    G.Cong B D B' D' :=
+  l4_2 G h1 h2 h3 h4 h5 h6
+example (G : Plane) (A B C A' C' : G.P) (h1 : G.Bet A B C)
+    (h2 : G.Cong A C A' C') :
+    ∃ B' : G.P, G.Bet A' B' C' ∧ Cong_3 G A B C A' B' C' :=
+  l4_5 G h1 h2
+example (G : Plane) (A B C A' B' C' : G.P) (h1 : G.Bet A B C)
+    (h2 : Cong_3 G A B C A' B' C') : G.Bet A' B' C' :=
+  l4_6 G h1 h2
+example (G : Plane) (A B C A' B' C' : G.P) (h1 : Col G A B C)
+    (h2 : Cong_3 G A B C A' B' C') : Col G A' B' C' :=
+  l4_13 G h1 h2
+example (G : Plane) (A B C P Q : G.P) (h1 : A ≠ B) (h2 : Col G A B C)
+    (h3 : G.Cong A P A Q) (h4 : G.Cong B P B Q) : G.Cong C P C Q :=
+  l4_17 G h1 h2 h3 h4
+example (G : Plane) (A B C C' : G.P) (h1 : A ≠ B) (h2 : Col G A B C)
+    (h3 : G.Cong A C A C') (h4 : G.Cong B C B C') : C = C' :=
+  l4_18 G h1 h2 h3 h4
 
 end TarskiGeometry
